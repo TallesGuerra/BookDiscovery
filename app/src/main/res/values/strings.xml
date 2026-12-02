@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Book Discovery</string>
+
+    <string name="search_hint">Buscar por título, autor…</string>
+    <string name="search_start">Digite algo para descobrir livros</string>
+    <string name="search_empty">Nenhum livro encontrado</string>
+
+    <string name="details_title">Detalhes</string>
+    <string name="details_first_published">Primeira publicação: %1$s</string>
+    <string name="details_no_description">Sem descrição disponível.</string>
+
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_back">Voltar</string>
+
+    <string name="error_network">Sem conexão com a internet.</string>
+    <string name="error_not_found">Livro não encontrado.</string>
+    <string name="error_server">O servidor está com problemas. Tente mais tarde.</string>
+    <string name="error_unknown">Algo deu errado.</string>
+</resources>
