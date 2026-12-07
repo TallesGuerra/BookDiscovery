@@ -29,11 +29,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.CircularProgressIndicator
 import com.bookdiscovery.R
 import com.bookdiscovery.data.model.BookDetails
-import com.bookdiscovery.ui.components.BookCover
-import com.bookdiscovery.ui.components.ErrorContent
-import com.bookdiscovery.ui.components.LoadingContent
+import com.bookdiscovery.ui.components.BookCoverImage
+import com.bookdiscovery.ui.components.ErrorStateView
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -75,11 +75,13 @@ fun BookDetailsScreen(
             contentAlignment = Alignment.Center,
         ) {
             when (state) {
-                BookDetailsUiState.Loading -> LoadingContent()
-                is BookDetailsUiState.Error -> ErrorContent(
-                    message = stringResource(state.messageRes),
-                    onRetry = onRetry,
+                BookDetailsUiState.Loading -> CircularProgressIndicator()
+                is BookDetailsUiState.Error -> ErrorStateView(
+                    description = stringResource(state.messageRes),
+                    onRetryClick = onRetry,
+                    actionLabel = stringResource(R.string.action_retry),
                 )
+
                 is BookDetailsUiState.Success -> BookDetailsContent(state.book)
             }
         }
@@ -97,8 +99,8 @@ private fun BookDetailsContent(book: BookDetails) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BookCover(
-            url = book.coverUrl,
+        BookCoverImage(
+            coverUrl = book.coverUrl,
             contentDescription = book.title,
             modifier = Modifier.height(280.dp),
         )

@@ -29,10 +29,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookdiscovery.R
 import com.bookdiscovery.data.model.Book
 import com.bookdiscovery.ui.components.BookListItem
-import com.bookdiscovery.ui.components.ErrorContent
-import com.bookdiscovery.ui.components.LoadingContent
+import com.bookdiscovery.ui.components.BookListItemSkeleton
+import com.bookdiscovery.ui.components.ErrorStateView
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.IconButton
 
 /** Ponto de entrada stateful: conecta o ViewModel à UI. */
 @Composable
@@ -53,7 +59,18 @@ fun SearchScreen(
     onBookClick: (String) -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.search_title),
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 26.sp
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -69,30 +86,54 @@ fun SearchScreen(
                 placeholder = { Text(stringResource(R.string.search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
+                shape = RoundedCornerShape(28.dp),
+                trailingIcon = {
+                    if (state.query.isNotEmpty()) {
+                        IconButton(onClick = { onAction(SearchAction.QueryChanged("")) }) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.search_clear)
+                            )
+                        }
+                    }
+                },
             )
 
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when {
-                    state.isLoading -> LoadingContent()
-                    state.errorRes != null -> ErrorContent(
-                        message = stringResource(state.errorRes),
-                        onRetry = { onAction(SearchAction.Retry) },
+                    state.isLoading -> Column(modifier = Modifier.fillMaxSize()) {
+                        repeat(3) { BookListItemSkeleton() }
+                    }
+
+                    state.errorRes != null -> ErrorStateView(
+                        description = stringResource(state.errorRes),
+                        onRetryClick = { onAction(SearchAction.Retry) },
+                        actionLabel = stringResource(R.string.action_retry),
                     )
+
                     state.showEmptyResult -> Text(
                         text = stringResource(R.string.search_empty),
                         style = MaterialTheme.typography.bodyLarge,
                     )
+
                     state.books.isEmpty() -> Text(
                         text = stringResource(R.string.search_start),
                         style = MaterialTheme.typography.bodyLarge,
                     )
+
                     else -> LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(state.books, key = { it.id }) { book ->
-                            BookListItem(book = book, onClick = { onBookClick(book.id) })
+                            BookListItem(
+                                title = book.title,
+                                author = book.authors.joinToString(", "),
+                                coverUrl = book.coverUrl,
+                                year = book.firstPublishYear,
+                                onClick = { onBookClick(book.id) }
+                            )
                         }
                     }
                 }

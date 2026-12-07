@@ -1,7 +1,8 @@
 <resources>
     <string name="app_name">Book Discovery</string>
-
+    <string name="search_title">Buscar livros</string>
     <string name="search_hint">Buscar por título, autor…</string>
+    <string name="search_clear">Limpar pesquisa</string>"
     <string name="search_start">Digite algo para descobrir livros</string>
     <string name="search_empty">Nenhum livro encontrado</string>
 
