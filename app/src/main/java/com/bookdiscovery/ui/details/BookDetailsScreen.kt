@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.CircularProgressIndicator
 import com.bookdiscovery.R
 import com.bookdiscovery.data.model.BookDetails
@@ -102,7 +103,7 @@ private fun BookDetailsContent(book: BookDetails) {
         BookCoverImage(
             coverUrl = book.coverUrl,
             contentDescription = book.title,
-            modifier = Modifier.height(280.dp),
+            modifier = Modifier.height(280.dp).aspectRatio(2f / 3f),
         )
         Text(text = book.title, style = MaterialTheme.typography.headlineSmall)
         book.firstPublishDate?.let {
