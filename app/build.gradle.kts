@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.bookdiscovery"
+    namespace = "com.bookdiscovery"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.bookdiscovery"
+        applicationId = "com.bookdiscovery"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
