@@ -29,8 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.bookdiscovery.R
 import com.example.bookdiscovery.domain.model.Book
 import com.example.bookdiscovery.presentation.components.BookListItem
-import com.example.bookdiscovery.presentation.components.ErrorContent
-import com.example.bookdiscovery.presentation.components.LoadingContent
+import com.example.bookdiscovery.presentation.components.ErrorStateView
+import androidx.compose.material3.CircularProgressIndicator
 import com.example.bookdiscovery.presentation.theme.BookDiscoveryTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -73,10 +73,10 @@ fun SearchScreen(
 
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when {
-                    state.isLoading -> LoadingContent()
-                    state.errorRes != null -> ErrorContent(
-                        message = stringResource(state.errorRes),
-                        onRetry = { onAction(SearchAction.Retry) },
+                    state.isLoading -> CircularProgressIndicator()
+                    state.errorRes != null -> ErrorStateView(
+                        description = stringResource(state.errorRes),
+                        onRetryClick = { onAction(SearchAction.Retry) },
                     )
                     state.showEmptyResult -> Text(
                         text = stringResource(R.string.search_empty),
@@ -92,7 +92,13 @@ fun SearchScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(state.books, key = { it.id }) { book ->
-                            BookListItem(book = book, onClick = { onBookClick(book.id) })
+                            BookListItem(
+                                title = book.title,
+                                author = book.authors.joinToString(", "),
+                                coverUrl = book.coverUrl,
+                                year = book.firstPublishYear,
+                                onClick = { onBookClick(book.id) },
+                            )
                         }
                     }
                 }

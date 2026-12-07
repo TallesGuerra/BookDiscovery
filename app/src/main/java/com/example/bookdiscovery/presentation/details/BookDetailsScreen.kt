@@ -31,9 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.bookdiscovery.R
 import com.example.bookdiscovery.domain.model.BookDetails
-import com.example.bookdiscovery.presentation.components.BookCover
-import com.example.bookdiscovery.presentation.components.ErrorContent
-import com.example.bookdiscovery.presentation.components.LoadingContent
+import com.example.bookdiscovery.presentation.components.BookCoverImage
+import com.example.bookdiscovery.presentation.components.ErrorStateView
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.aspectRatio
 import com.example.bookdiscovery.presentation.theme.BookDiscoveryTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -75,10 +76,10 @@ fun BookDetailsScreen(
             contentAlignment = Alignment.Center,
         ) {
             when (state) {
-                BookDetailsUiState.Loading -> LoadingContent()
-                is BookDetailsUiState.Error -> ErrorContent(
-                    message = stringResource(state.messageRes),
-                    onRetry = onRetry,
+                BookDetailsUiState.Loading -> CircularProgressIndicator()
+                is BookDetailsUiState.Error -> ErrorStateView(
+                    description = stringResource(state.messageRes),
+                    onRetryClick = onRetry,
                 )
                 is BookDetailsUiState.Success -> BookDetailsContent(state.book)
             }
@@ -97,10 +98,10 @@ private fun BookDetailsContent(book: BookDetails) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BookCover(
-            url = book.coverUrl,
+        BookCoverImage(
+            coverUrl = book.coverUrl,
             contentDescription = book.title,
-            modifier = Modifier.height(280.dp),
+            modifier = Modifier.height(280.dp).aspectRatio(2f / 3f),
         )
         Text(text = book.title, style = MaterialTheme.typography.headlineSmall)
         book.firstPublishDate?.let {
