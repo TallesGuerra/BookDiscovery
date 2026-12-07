@@ -14,8 +14,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.example.bookdiscovery.presentation.components.BookListItem
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.bookdiscovery.presentation.components.GenreChip
+import com.example.bookdiscovery.presentation.components.ReadingStatus
+
 @Composable
 fun LibraryScreen(books: List<LibraryBook>) {
+    var selectedStatus by remember { mutableStateOf(ReadingStatus.Reading) }
+    val filteredBooks = books.filter { it.status == selectedStatus }
     Column(modifier = Modifier.padding(16.dp)) {
 
         Text(
@@ -26,11 +36,23 @@ fun LibraryScreen(books: List<LibraryBook>) {
             text = "${books.size} livros",
             style = MaterialTheme.typography.bodyMedium,
         )
+        Row(
+            modifier = Modifier.padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ReadingStatus.entries.forEach { status ->
+                GenreChip(
+                    label = status.label,
+                    selected = status == selectedStatus,
+                    onClick = { selectedStatus = status },
+                )
+            }
+        }
         LazyColumn(
             modifier = Modifier.padding(top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(books) { libraryBook ->
+            items(filteredBooks) { libraryBook ->
                 BookListItem(
                     title = libraryBook.book.title,
                     author = libraryBook.book.authors.joinToString(", "),

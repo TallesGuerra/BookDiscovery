@@ -12,7 +12,7 @@ val sampleLibraryBooks = listOf(
     ),
     LibraryBook(
         book = Book(id = "2", title = "Duna", authors = listOf("Frank Herbert"), coverUrl = null, firstPublishYear = 1965),
-        status = ReadingStatus.WantToRead,
+        status = ReadingStatus.Reading,
         currentPage = 277,
         totalPages = 600,
     ),
