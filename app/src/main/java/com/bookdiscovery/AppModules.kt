@@ -3,6 +3,7 @@ package com.bookdiscovery
 import com.bookdiscovery.data.BookRepository
 import com.bookdiscovery.data.remote.OpenLibraryApi
 import com.bookdiscovery.ui.details.BookDetailsViewModel
+import com.bookdiscovery.ui.home.HomeViewModel
 import com.bookdiscovery.ui.search.SearchViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -48,6 +49,7 @@ private val networkModule = module {
 
 private val appModule = module {
     single { BookRepository(api = get(), useMockData = USE_MOCK_DATA) }
+    viewModelOf(::HomeViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::BookDetailsViewModel)
 }
