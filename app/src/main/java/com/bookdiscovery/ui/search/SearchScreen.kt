@@ -5,16 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -28,17 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookdiscovery.R
 import com.bookdiscovery.data.model.Book
+import com.bookdiscovery.ui.components.BookFinderSearchBar
 import com.bookdiscovery.ui.components.BookListItem
 import com.bookdiscovery.ui.components.BookListItemSkeleton
 import com.bookdiscovery.ui.components.ErrorStateView
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
 import org.koin.androidx.compose.koinViewModel
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.pluralStringResource
 
 /** Ponto de entrada stateful: conecta o ViewModel à UI. */
 @Composable
@@ -64,9 +55,7 @@ fun SearchScreen(
                 title = {
                     Text(
                         text = stringResource(R.string.search_title),
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 26.sp
+                        style = MaterialTheme.typography.headlineLarge
                     )
                 }
             )
@@ -77,26 +66,17 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = { onAction(SearchAction.QueryChanged(it)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(28.dp),
-                trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { onAction(SearchAction.QueryChanged("")) }) {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = stringResource(R.string.search_clear)
-                            )
-                        }
-                    }
+            BookFinderSearchBar(
+                query = state.query,
+                onQueryChange = {
+                    onAction(SearchAction.QueryChanged(it))
                 },
+                onSearch = {},
+                onScanIsbnClick = {
+                    // TODO: Integrar leitor de ISBN, se for preciso
+                },
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -126,6 +106,17 @@ fun SearchScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        item {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.search_results_count,
+                                    state.books.size,
+                                    state.books.size,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         items(state.books, key = { it.id }) { book ->
                             BookListItem(
                                 title = book.title,
