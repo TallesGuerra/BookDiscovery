@@ -29,6 +29,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
+import com.bookdiscovery.ui.theme.BookFinderTheme
+import androidx.compose.material3.Surface
+
+
+
 @Composable
 fun ProfileScreen() {
 
@@ -49,14 +54,14 @@ fun ProfileScreen() {
                 modifier = Modifier
                     .size(56.dp)
                     .background(
-                        Color(0xFF005452),
+                        MaterialTheme.colorScheme.primary,
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "MC",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 20.sp
                 )
             }
@@ -73,7 +78,7 @@ fun ProfileScreen() {
                 Text(
                     text = "Leitora de ficção e ensaios",
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -92,14 +97,14 @@ fun ProfileScreen() {
             StatisticsCard(
                 title = "Total de livros salvos",
                 count = 12,
-                numberColor = Color(0xFF005452),
+                numberColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
 
             StatisticsCard(
                 title = "Livros lidos",
                 count = 7,
-                numberColor = Color(0xFFB56545),
+                numberColor = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -126,7 +131,8 @@ fun StatisticsCard(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFF3EEE5)
+            containerColor =
+                MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(
@@ -135,7 +141,7 @@ fun StatisticsCard(
             Text(
                 text = title,
                 fontSize = 12.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -150,11 +156,43 @@ fun StatisticsCard(
     }
 }
 
-@Preview(showBackground = true)
+
+
+@Preview(
+    name = "Light",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 740
+)
 @Composable
 fun ProfileScreenPreview() {
-    ProfileScreen()
+    BookFinderTheme(darkTheme = false) {
+        Surface(
+            color = MaterialTheme.colorScheme.background
+        ) {
+            ProfileScreen()
+        }
+    }
 }
+
+@Preview(
+    name = "Dark",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 740
+)
+@Composable
+fun ProfileScreenDarkPreview() {
+    BookFinderTheme(darkTheme = true) {
+        Surface(
+            color = MaterialTheme.colorScheme.background
+        ) {
+            ProfileScreen()
+        }
+    }
+}
+
+
 
 
 // Preferências literárias do leitor
