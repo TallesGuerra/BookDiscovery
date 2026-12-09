@@ -32,6 +32,17 @@ import androidx.compose.foundation.verticalScroll
 import com.bookdiscovery.ui.theme.BookFinderTheme
 import androidx.compose.material3.Surface
 
+import androidx.compose.material3.FilterChipDefaults
+
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.HorizontalDivider
 
 
 @Composable
@@ -130,6 +141,7 @@ fun StatisticsCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
+
         colors = CardDefaults.cardColors(
             containerColor =
                 MaterialTheme.colorScheme.surfaceContainerLow
@@ -234,6 +246,13 @@ fun GenrePreferences() {
 
                     FilterChip(
                         selected = genre in selectedGenres,
+                        shape = RoundedCornerShape(50),
+
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                        ),
 
                         onClick = {
                             selectedGenres =
@@ -244,9 +263,22 @@ fun GenrePreferences() {
                                 }
                         },
 
+                        leadingIcon = if (genre in selectedGenres) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        } else {
+                            null
+                        },
+
                         label = {
                             Text(genre)
                         }
+
                     )
                 }
             }
@@ -277,9 +309,13 @@ fun ProfileSettings() {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            ),
             colors = CardDefaults.cardColors(
                 containerColor =
-                    MaterialTheme.colorScheme.surfaceVariant
+                    MaterialTheme.colorScheme.surfaceContainerLow
             )
         ) {
 
@@ -293,7 +329,17 @@ fun ProfileSettings() {
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment =
                         Alignment.CenterVertically
+
                 ) {
+
+                    Icon(
+                        imageVector = Icons.Filled.DarkMode,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
 
                     Column(
                         modifier = Modifier.weight(1f)
@@ -323,26 +369,74 @@ fun ProfileSettings() {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Idioma
-
-                Text(
-                    text = "Idioma",
-                    fontWeight = FontWeight.Bold
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
-                Text(
-                    text = "Português (Brasil)",
-                    fontSize = 12.sp
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Idioma
+
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Language,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column {
+                        Text(
+                            text = "Idioma",
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            text = "Português (Brasil)",
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Configurações gerais
 
-                Text(
-                    text = "Configurações gerais",
-                    fontWeight = FontWeight.Bold
-                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Text(
+                        text = "Configurações gerais",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
             }
         }
     }
