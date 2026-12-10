@@ -4,17 +4,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookdiscovery.data.AppResult
 import com.bookdiscovery.data.BookRepository
+import com.bookdiscovery.data.UserProfileRepository
 import com.bookdiscovery.data.toMessageRes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val repository: BookRepository,
+    userProfile: UserProfileRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -24,6 +28,10 @@ class HomeViewModel(
 
     init {
         load()
+        // Acompanha o nome: se a pessoa mudar no Perfil, a saudação atualiza sozinha.
+        userProfile.userName
+            .onEach { name -> _state.update { it.copy(userName = name) } }
+            .launchIn(viewModelScope)
     }
 
     fun onAction(action: HomeAction) {

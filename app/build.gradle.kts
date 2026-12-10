@@ -76,6 +76,12 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // Preferências (onboarding e perfil)
+    implementation(libs.androidx.datastore.preferences)
+
+    // Splash screen (funciona também abaixo do Android 12)
+    implementation(libs.androidx.core.splashscreen)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
