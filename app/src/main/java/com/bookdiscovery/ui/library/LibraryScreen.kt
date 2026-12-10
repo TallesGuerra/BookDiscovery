@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,17 +72,31 @@ fun LibraryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(filteredBooks) { libraryBook ->
-                    BookListItem(
-                        title = libraryBook.book.title,
-                        author = libraryBook.book.authors.joinToString(", "),
-                        coverUrl = libraryBook.book.coverUrl,
-                        // totalPages = 0 quando ainda não sabemos o número de páginas
-                        pageCount = libraryBook.totalPages.takeIf { it > 0 },
-                        readingProgress = if (libraryBook.totalPages > 0) {
-                            libraryBook.currentPage.toFloat() / libraryBook.totalPages
-                        } else null,
-                        onClick = { onBookClick(libraryBook.book.id) },
-                    )
+                    Column {
+                        BookListItem(
+                            title = libraryBook.book.title,
+                            author = libraryBook.book.authors.joinToString(", "),
+                            coverUrl = libraryBook.book.coverUrl,
+                            // totalPages = 0 quando ainda não sabemos o número de páginas
+                            pageCount = libraryBook.totalPages.takeIf { it > 0 },
+                            readingProgress = if (libraryBook.totalPages > 0) {
+                                libraryBook.currentPage.toFloat() / libraryBook.totalPages
+                            } else null,
+                            onClick = { onBookClick(libraryBook.book.id) },
+                        )
+
+                        when (libraryBook.status) {
+                            ReadingStatus.WantToRead -> TextButton(
+                                onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Reading) },
+                            ) { Text("Começar a ler") }
+
+                            ReadingStatus.Reading -> TextButton(
+                                onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Read) },
+                            ) { Text("Marcar como lido") }
+
+                            ReadingStatus.Read -> Unit
+                        }
+                    }
                 }
             }
         }
