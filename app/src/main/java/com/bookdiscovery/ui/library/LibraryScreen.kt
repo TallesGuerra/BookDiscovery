@@ -96,7 +96,12 @@ fun LibraryScreen(
                                     Text("Atualizar página")
                                 }
                                 TextButton(
-                                    onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Read) },
+                                    onClick = {
+                                        onStatusChange(libraryBook.book.id, ReadingStatus.Read)
+                                        if (libraryBook.totalPages > 0) {
+                                            onProgressChange(libraryBook.book.id, libraryBook.totalPages)
+                                        }
+                                    },
                                 ) { Text("Marcar como lido") }
                             }
 
