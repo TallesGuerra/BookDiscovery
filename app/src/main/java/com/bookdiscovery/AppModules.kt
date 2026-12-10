@@ -5,6 +5,7 @@ import com.bookdiscovery.data.BookRepository
 import com.bookdiscovery.data.LibraryRepository
 import com.bookdiscovery.data.local.BookDatabase
 import com.bookdiscovery.data.remote.OpenLibraryApi
+import com.bookdiscovery.ui.booklist.BookListViewModel
 import com.bookdiscovery.ui.details.BookDetailsViewModel
 import com.bookdiscovery.ui.home.HomeViewModel
 import com.bookdiscovery.ui.library.LibraryViewModel
@@ -23,7 +24,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
  * true: o app usa os dados fixos de MockBooks.
  * false: o app chama a API do OpenLibrary.
  */
-private const val USE_MOCK_DATA = true
+private const val USE_MOCK_DATA = false
 
 private val networkModule = module {
     single {
@@ -66,6 +67,7 @@ private val appModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::BookDetailsViewModel)
     viewModelOf(::LibraryViewModel)
+    viewModelOf(::BookListViewModel)
 }
 
 val appModules = listOf(networkModule, databaseModule, appModule)

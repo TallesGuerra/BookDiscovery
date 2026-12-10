@@ -37,8 +37,8 @@ class HomeViewModel(
         loadJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorRes = null) }
 
-            val popularDeferred = async { repository.searchBooks(POPULAR_QUERY) }
-            val recommendedDeferred = async { repository.searchBooks(RECOMMENDED_QUERY) }
+            val popularDeferred = async { repository.getPopularBooks() }
+            val recommendedDeferred = async { repository.searchBooks(RECOMMENDED_QUERY, onlyPortuguese = true) }
             val popular = popularDeferred.await()
             val recommended = recommendedDeferred.await()
 

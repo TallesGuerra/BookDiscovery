@@ -16,4 +16,18 @@ data class BookDocDto(
     @SerialName("author_name") val authorNames: List<String> = emptyList(),
     @SerialName("cover_i") val coverId: Long? = null,
     @SerialName("first_publish_year") val firstPublishYear: Int? = null,
+    /** Edição escolhida pela API conforme o parâmetro lang (vem só uma). */
+    val editions: EditionsDto? = null,
+)
+
+@Serializable
+data class EditionsDto(
+    val docs: List<EditionDocDto> = emptyList(),
+)
+
+@Serializable
+data class EditionDocDto(
+    val title: String? = null,
+    val language: List<String> = emptyList(),
+    @SerialName("cover_i") val coverId: Long? = null,
 )

@@ -15,6 +15,10 @@
     <string name="home_recommended_description">Títulos escolhidos para você começar a explorar.</string>
     <string name="home_section_genres">Explore por gênero</string>
 
+    <!-- Lista por tema -->
+    <string name="book_list_empty_title">Nenhum livro neste tema</string>
+    <string name="book_list_empty_description">Ainda não encontramos livros em português sobre este assunto.</string>
+
     <!-- SEARCH -->
     <string name="search_title">Buscar livros</string>
     <string name="search_hint">Buscar por título, autor…</string>

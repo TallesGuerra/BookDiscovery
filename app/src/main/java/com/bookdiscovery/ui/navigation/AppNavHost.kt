@@ -1,5 +1,6 @@
 package com.bookdiscovery.ui.navigation
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -13,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.bookdiscovery.ui.booklist.BookListRoot
 import com.bookdiscovery.ui.components.BookFinderBottomBar
 import com.bookdiscovery.ui.components.BookFinderDestination
 import com.bookdiscovery.ui.details.BookDetailsRoot
@@ -26,8 +28,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HomeRoute
 
+/** query: texto vindo da Home. Vazio quando a Busca é aberta pela bottom bar. */
 @Serializable
-data object SearchRoute
+data class SearchRoute(val query: String = "")
 
 @Serializable
 data object LibraryRoute
@@ -39,11 +42,15 @@ data object ProfileRoute
 @Serializable
 data class BookDetailsRoute(val bookId: String)
 
+/** Lista de um tema. query null = livros populares. */
+@Serializable
+data class BookListRoute(val title: String, val query: String? = null)
+
 
 /** Rota de cada aba da bottom bar. */
 private fun BookFinderDestination.route(): Any = when (this) {
     BookFinderDestination.Discover -> HomeRoute
-    BookFinderDestination.Search -> SearchRoute
+    BookFinderDestination.Search -> SearchRoute()
     BookFinderDestination.Library -> LibraryRoute
     BookFinderDestination.Profile -> ProfileRoute
 }
@@ -75,7 +82,9 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
 
     Scaffold(
-        modifier = modifier,
+        // Android 8 e anteriores: ao trocar de tela, o sistema foca o primeiro campo que achar
+        // e abre o teclado. Com a raiz focável, ela recebe esse foco e o teclado fica fechado.
+        modifier = modifier.focusable(),
         bottomBar = {
             if (currentTab != null) {
                 BookFinderBottomBar(current = currentTab, onSelect = { openTab(it) })
@@ -93,8 +102,23 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             composable<HomeRoute> {
                 HomeRoot(
                     onBookClick = { id -> navController.navigate(BookDetailsRoute(id)) },
-                    onSearch = { openTab(BookFinderDestination.Search) }, // texto ainda não é repassado
+                    onSearch = { query ->
+                        // Abre a aba Buscar já com o texto. Sem restoreState: a busca anterior
+                        // da aba seria restaurada no lugar desta.
+                        navController.navigate(SearchRoute(query)) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenList = { title, query -> navController.navigate(BookListRoute(title, query)) },
                     onProfileClick = { openTab(BookFinderDestination.Profile) },
+                )
+            }
+
+            composable<BookListRoute> {
+                BookListRoot(
+                    onBookClick = { id -> navController.navigate(BookDetailsRoute(id)) },
+                    onBack = { navController.popBackStack() },
                 )
             }
 
