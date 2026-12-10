@@ -18,6 +18,7 @@ fun LibraryRoot(
         onBookClick = onBookClick,
         onSearchClick = onSearchClick,
         onStatusChange = viewModel::onStatusChange,
+        onMarkAsRead = viewModel::onMarkAsRead,
         onProgressChange = viewModel::onProgressChange,
     )
 }

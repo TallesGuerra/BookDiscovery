@@ -31,7 +31,8 @@ fun LibraryScreen(
     onBookClick: (String) -> Unit,
     onSearchClick: () -> Unit,
     onStatusChange: (String, ReadingStatus) -> Unit,
-    onProgressChange: (String, Int) -> Unit,
+    onMarkAsRead: (LibraryBook) -> Unit,
+    onProgressChange: (LibraryBook, Int) -> Unit,
 ) {
     var selectedStatus by remember { mutableStateOf(ReadingStatus.Reading) }
     var bookToUpdate by remember { mutableStateOf<LibraryBook?>(null) }
@@ -72,7 +73,7 @@ fun LibraryScreen(
                 modifier = Modifier.padding(top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(filteredBooks) { libraryBook ->
+                items(filteredBooks, key = { it.book.id }) { libraryBook ->
                     Column {
                         BookListItem(
                             title = libraryBook.book.title,
@@ -95,14 +96,9 @@ fun LibraryScreen(
                                 TextButton(onClick = { bookToUpdate = libraryBook }) {
                                     Text("Atualizar página")
                                 }
-                                TextButton(
-                                    onClick = {
-                                        onStatusChange(libraryBook.book.id, ReadingStatus.Read)
-                                        if (libraryBook.totalPages > 0) {
-                                            onProgressChange(libraryBook.book.id, libraryBook.totalPages)
-                                        }
-                                    },
-                                ) { Text("Marcar como lido") }
+                                TextButton(onClick = { onMarkAsRead(libraryBook) }) {
+                                    Text("Marcar como lido")
+                                }
                             }
 
                             ReadingStatus.Read -> Unit
@@ -117,12 +113,7 @@ fun LibraryScreen(
         UpdatePageDialog(
             currentPage = libraryBook.currentPage,
             onConfirm = { page ->
-                val safePage = if (libraryBook.totalPages > 0) {
-                    page.coerceIn(0, libraryBook.totalPages)
-                } else {
-                    page.coerceAtLeast(0)
-                }
-                onProgressChange(libraryBook.book.id, safePage)
+                onProgressChange(libraryBook, page)
                 bookToUpdate = null
             },
             onDismiss = { bookToUpdate = null },
@@ -130,7 +121,7 @@ fun LibraryScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun LibraryScreenPreview() {
     BookDiscoveryTheme {
@@ -139,6 +130,7 @@ private fun LibraryScreenPreview() {
             onBookClick = {},
             onSearchClick = {},
             onStatusChange = { _, _ -> },
+            onMarkAsRead = {},
             onProgressChange = { _, _ -> },
         )
     }

@@ -26,7 +26,7 @@ fun UpdatePageDialog(
         text = {
             OutlinedTextField(
                 value = text,
-                onValueChange = { text = it },
+                onValueChange = { text = it.filter(Char::isDigit).take(5) },
                 label = { Text("Página atual") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
