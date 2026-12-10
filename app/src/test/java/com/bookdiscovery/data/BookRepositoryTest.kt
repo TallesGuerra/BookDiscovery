@@ -42,6 +42,7 @@ class BookRepositoryTest {
                         key = "/works/OL1W",
                         title = "Atomic Habits",
                         coverId = 1,
+                        pageCount = 322,
                         editions = EditionsDto(
                             listOf(EditionDocDto(title = "Hábitos Atômicos", language = listOf("por"), coverId = 2)),
                         ),
@@ -122,6 +123,20 @@ class BookRepositoryTest {
 
         assertEquals("Hábitos Atômicos", details.title)
         assertEquals(listOf("James Clear", "Outro Autor"), details.authors)
+    }
+
+    @Test
+    fun `details bring the page count from the search`() = runTest {
+        val details = (repository.getBookDetails("OL1W") as AppResult.Success).data
+
+        assertEquals(322, details.pageCount)
+    }
+
+    @Test
+    fun `mock details also have a page count`() = runTest {
+        val details = (mockRepository.getBookDetails("mock-8") as AppResult.Success).data
+
+        assertEquals(680, details.pageCount)
     }
 
     @Test

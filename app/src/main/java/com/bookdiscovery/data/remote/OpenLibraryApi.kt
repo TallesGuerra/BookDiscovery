@@ -41,7 +41,7 @@ interface OpenLibraryApi {
         const val PORTUGUESE_FILTER = "language:por"
 
         private const val SEARCH_FIELDS =
-            "key,title,author_name,cover_i,first_publish_year," +
+            "key,title,author_name,cover_i,first_publish_year,number_of_pages_median," +
                 "editions,editions.title,editions.language,editions.cover_i"
     }
 }

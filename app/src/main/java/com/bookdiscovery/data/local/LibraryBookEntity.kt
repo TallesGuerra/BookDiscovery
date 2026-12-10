@@ -45,6 +45,6 @@ internal fun BookDetails.toLibraryEntity(status: ReadingStatus) = LibraryBookEnt
     firstPublishYear = firstPublishDate?.let { YEAR_REGEX.find(it)?.value?.toInt() },
     status = status,
     currentPage = 0,
-    totalPages = 0,
+    totalPages = pageCount ?: 0,
     addedAt = System.currentTimeMillis(),
 )
