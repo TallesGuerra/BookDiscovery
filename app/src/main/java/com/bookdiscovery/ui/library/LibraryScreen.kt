@@ -29,6 +29,8 @@ fun LibraryScreen(
     books: List<LibraryBook>,
     onBookClick: (String) -> Unit,
     onSearchClick: () -> Unit,
+    onStatusChange: (String, ReadingStatus) -> Unit,
+    onProgressChange: (String, Int) -> Unit,
 ) {
     var selectedStatus by remember { mutableStateOf(ReadingStatus.Reading) }
     val filteredBooks = books.filter { it.status == selectedStatus }
@@ -94,6 +96,8 @@ private fun LibraryScreenPreview() {
             books = sampleLibraryBooks,
             onBookClick = {},
             onSearchClick = {},
+            onStatusChange = { _, _ -> },
+            onProgressChange = { _, _ -> },
         )
     }
 }
