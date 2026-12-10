@@ -1,0 +1,61 @@
+# Compila o app e roda os testes em todo PR para a main (e em cada merge).
+# Se falhar, o PR mostra um X vermelho antes de alguém fazer o merge.
+name: Android CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Um push novo no mesmo PR cancela a execução anterior, que ficou desatualizada.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Instalar o Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Guarda o cache do Gradle entre execuções: depois da primeira, o build fica bem mais rápido.
+      - name: Configurar o Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # No Windows o gradlew foi para o Git sem permissão de execução.
+      - name: Permitir executar o gradlew
+        run: chmod +x gradlew
+
+      - name: Compilar e rodar os testes
+        run: ./gradlew assembleDebug testDebugUnitTest --stacktrace
+
+      # Em caso de falha, o relatório dos testes fica disponível para download na página da execução.
+      - name: Salvar relatório dos testes
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: relatorio-testes
+          path: app/build/reports/tests/
+          retention-days: 7
+
+      # APK de debug para quem for revisar o PR instalar no celular sem compilar.
+      - name: Salvar o APK de debug
+        uses: actions/upload-artifact@v5
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
