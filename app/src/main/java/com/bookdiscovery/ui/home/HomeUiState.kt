@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import com.bookdiscovery.data.model.Book
 
 data class HomeUiState(
+    /** Nome do onboarding. null = saudação sem nome. */
+    val userName: String? = null,
     val popular: List<Book> = emptyList(),
     val recommended: List<Book> = emptyList(),
     val genres: List<Genre> = DEFAULT_GENRES,

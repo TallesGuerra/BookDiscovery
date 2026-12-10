@@ -20,11 +20,15 @@ import com.bookdiscovery.ui.components.BookFinderDestination
 import com.bookdiscovery.ui.details.BookDetailsRoot
 import com.bookdiscovery.ui.home.HomeRoot
 import com.bookdiscovery.ui.library.LibraryRoot
+import com.bookdiscovery.ui.onboarding.OnboardingRoot
 import com.bookdiscovery.ui.profile.ProfileScreen
 import com.bookdiscovery.ui.search.SearchRoot
 import kotlinx.serialization.Serializable
 
 /** Rotas type-safe (Navigation Compose 2.8+). */
+@Serializable
+data object OnboardingRoute
+
 @Serializable
 data object HomeRoute
 
@@ -65,8 +69,12 @@ private fun NavDestination.toTab(): BookFinderDestination? = when {
 }
 
 
+/** @param showOnboarding true no primeiro acesso: o app abre no onboarding em vez da Home. */
 @Composable
-fun AppNavHost(modifier: Modifier = Modifier) {
+fun AppNavHost(
+    showOnboarding: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = backStackEntry?.destination?.toTab()
@@ -93,12 +101,23 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = HomeRoute,
+            startDestination = if (showOnboarding) OnboardingRoute else HomeRoute,
             // consumeWindowInsets evita que os Scaffolds das telas somem a barra de status de novo.
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
+            composable<OnboardingRoute> {
+                OnboardingRoot(
+                    onFinished = {
+                        // Tira o onboarding da pilha: o "voltar" na Home fecha o app.
+                        navController.navigate(HomeRoute) {
+                            popUpTo<OnboardingRoute> { inclusive = true }
+                        }
+                    },
+                )
+            }
+
             composable<HomeRoute> {
                 HomeRoot(
                     onBookClick = { id -> navController.navigate(BookDetailsRoute(id)) },

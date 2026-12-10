@@ -134,7 +134,7 @@ private fun HomeContent(
     ) {
         item(key = "header") {
             Column {
-                HomeHeader(onProfileClick = onProfileClick)
+                HomeHeader(userName = state.userName, onProfileClick = onProfileClick)
                 BookFinderSearchBar(
                     query = query,
                     onQueryChange = { query = it },
@@ -193,7 +193,7 @@ private fun HomeContent(
 }
 
 @Composable
-private fun HomeHeader(onProfileClick: () -> Unit) {
+private fun HomeHeader(userName: String?, onProfileClick: () -> Unit) {
     val greetingRes = remember {
         when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
             in 5..11 -> R.string.home_greeting_morning
@@ -213,8 +213,10 @@ private fun HomeHeader(onProfileClick: () -> Unit) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            val greeting = stringResource(greetingRes)
             Text(
-                text = stringResource(greetingRes),
+                text = if (userName == null) greeting
+                else stringResource(R.string.home_greeting_with_name, greeting, userName),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
             )

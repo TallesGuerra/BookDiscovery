@@ -2,4 +2,11 @@
 <resources>
 
     <style name="Theme.BookDiscovery" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Tema da splash: fundo verde do ícone com o livro no centro. Depois troca para o tema do app. -->
+    <style name="Theme.BookDiscovery.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.BookDiscovery</item>
+    </style>
 </resources>

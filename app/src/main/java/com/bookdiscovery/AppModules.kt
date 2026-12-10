@@ -3,12 +3,14 @@ package com.bookdiscovery
 import androidx.room.Room
 import com.bookdiscovery.data.BookRepository
 import com.bookdiscovery.data.LibraryRepository
+import com.bookdiscovery.data.UserProfileRepository
 import com.bookdiscovery.data.local.BookDatabase
 import com.bookdiscovery.data.remote.OpenLibraryApi
 import com.bookdiscovery.ui.booklist.BookListViewModel
 import com.bookdiscovery.ui.details.BookDetailsViewModel
 import com.bookdiscovery.ui.home.HomeViewModel
 import com.bookdiscovery.ui.library.LibraryViewModel
+import com.bookdiscovery.ui.onboarding.OnboardingViewModel
 import com.bookdiscovery.ui.search.SearchViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -63,6 +65,8 @@ private val databaseModule = module {
 
 private val appModule = module {
     single { BookRepository(api = get(), useMockData = USE_MOCK_DATA) }
+    single { UserProfileRepository(context = androidContext()) }
+    viewModelOf(::OnboardingViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::BookDetailsViewModel)
