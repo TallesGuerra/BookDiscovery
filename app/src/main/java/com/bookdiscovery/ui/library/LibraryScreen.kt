@@ -25,7 +25,11 @@ import com.bookdiscovery.ui.components.label
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
 
 @Composable
-fun LibraryScreen(books: List<LibraryBook>) {
+fun LibraryScreen(
+    books: List<LibraryBook>,
+    onBookClick: (String) -> Unit,
+    onSearchClick: () -> Unit,
+) {
     var selectedStatus by remember { mutableStateOf(ReadingStatus.Reading) }
     val filteredBooks = books.filter { it.status == selectedStatus }
 
@@ -57,7 +61,7 @@ fun LibraryScreen(books: List<LibraryBook>) {
                 title = "Nenhum livro aqui",
                 description = "Os livros marcados como \"${selectedStatus.label}\" vão aparecer aqui.",
                 actionLabel = "Buscar livros",
-                onActionClick = {},
+                onActionClick = onSearchClick,
             )
         } else {
             LazyColumn(
@@ -74,7 +78,7 @@ fun LibraryScreen(books: List<LibraryBook>) {
                         readingProgress = if (libraryBook.totalPages > 0) {
                             libraryBook.currentPage.toFloat() / libraryBook.totalPages
                         } else null,
-                        onClick = {},
+                        onClick = { onBookClick(libraryBook.book.id) },
                     )
                 }
             }
@@ -86,6 +90,10 @@ fun LibraryScreen(books: List<LibraryBook>) {
 @Composable
 private fun LibraryScreenPreview() {
     BookDiscoveryTheme {
-        LibraryScreen(books = sampleLibraryBooks)
+        LibraryScreen(
+            books = sampleLibraryBooks,
+            onBookClick = {},
+            onSearchClick = {},
+        )
     }
 }
