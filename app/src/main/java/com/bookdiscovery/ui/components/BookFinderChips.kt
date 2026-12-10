@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.bookdiscovery.data.model.ReadingStatus
 import com.bookdiscovery.ui.theme.BookFinderTheme
 import com.bookdiscovery.ui.theme.OnSuccessContainerDark
 import com.bookdiscovery.ui.theme.OnSuccessContainerLight
@@ -62,11 +63,20 @@ fun GenreChip(
     }
 }
 
-enum class ReadingStatus(val label: String, val icon: ImageVector) {
-    WantToRead("Quero ler", Icons.Outlined.BookmarkBorder),
-    Reading("Lendo", Icons.Outlined.AutoStories),
-    Read("Lido", Icons.Outlined.CheckCircle),
-}
+/** Texto e ícone de cada status. O enum fica em data/model porque também é salvo no banco. */
+val ReadingStatus.label: String
+    get() = when (this) {
+        ReadingStatus.WantToRead -> "Quero ler"
+        ReadingStatus.Reading -> "Lendo"
+        ReadingStatus.Read -> "Lido"
+    }
+
+val ReadingStatus.icon: ImageVector
+    get() = when (this) {
+        ReadingStatus.WantToRead -> Icons.Outlined.BookmarkBorder
+        ReadingStatus.Reading -> Icons.Outlined.AutoStories
+        ReadingStatus.Read -> Icons.Outlined.CheckCircle
+    }
 
 @Composable
 fun ReadingStatusChip(status: ReadingStatus, modifier: Modifier = Modifier) {

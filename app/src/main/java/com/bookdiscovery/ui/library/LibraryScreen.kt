@@ -16,10 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookdiscovery.data.model.LibraryBook
+import com.bookdiscovery.data.model.ReadingStatus
 import com.bookdiscovery.ui.components.BookListItem
 import com.bookdiscovery.ui.components.EmptyStateView
 import com.bookdiscovery.ui.components.GenreChip
-import com.bookdiscovery.ui.components.ReadingStatus
+import com.bookdiscovery.ui.components.label
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
 
 @Composable
@@ -67,8 +69,11 @@ fun LibraryScreen(books: List<LibraryBook>) {
                         title = libraryBook.book.title,
                         author = libraryBook.book.authors.joinToString(", "),
                         coverUrl = libraryBook.book.coverUrl,
-                        pageCount = libraryBook.totalPages,
-                        readingProgress = libraryBook.currentPage.toFloat() / libraryBook.totalPages,
+                        // totalPages = 0 quando ainda não sabemos o número de páginas
+                        pageCount = libraryBook.totalPages.takeIf { it > 0 },
+                        readingProgress = if (libraryBook.totalPages > 0) {
+                            libraryBook.currentPage.toFloat() / libraryBook.totalPages
+                        } else null,
                         onClick = {},
                     )
                 }

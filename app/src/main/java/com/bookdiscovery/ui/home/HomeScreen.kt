@@ -57,7 +57,7 @@ import java.util.Calendar
 fun HomeRoot(
     onBookClick: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
+    onOpenList: (title: String, query: String?) -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
@@ -68,7 +68,7 @@ fun HomeRoot(
         onAction = viewModel::onAction,
         onBookClick = onBookClick,
         onSearch = onSearch,
-        onScanIsbnClick = onScanIsbnClick,
+        onOpenList = onOpenList,
         onProfileClick = onProfileClick,
         modifier = modifier,
     )
@@ -81,7 +81,7 @@ fun HomeScreen(
     onAction: (HomeAction) -> Unit,
     onBookClick: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
+    onOpenList: (title: String, query: String?) -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -105,7 +105,7 @@ fun HomeScreen(
                 innerPadding = innerPadding,
                 onBookClick = onBookClick,
                 onSearch = onSearch,
-                onScanIsbnClick = onScanIsbnClick,
+                onOpenList = onOpenList,
                 onProfileClick = onProfileClick,
             )
         }
@@ -119,7 +119,7 @@ private fun HomeContent(
     innerPadding: PaddingValues,
     onBookClick: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
+    onOpenList: (title: String, query: String?) -> Unit,
     onProfileClick: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -139,18 +139,18 @@ private fun HomeContent(
                     query = query,
                     onQueryChange = { query = it },
                     onSearch = onSearch,
-                    onScanIsbnClick = onScanIsbnClick,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
         }
 
         item(key = "popular") {
+            val popularTitle = stringResource(R.string.home_section_popular)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionHeader(
-                    title = stringResource(R.string.home_section_popular),
+                    title = popularTitle,
                     actionLabel = stringResource(R.string.home_section_popular_action),
-                    onAction = { onSearch("") },
+                    onAction = { onOpenList(popularTitle, null) }, // null = populares
                 )
                 BookCarousel(
                     books = state.popular,
@@ -161,11 +161,12 @@ private fun HomeContent(
         }
 
         item(key = "recommended") {
+            val recommendedTitle = stringResource(R.string.home_recommended_title)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionHeader(title = stringResource(R.string.home_section_recommended))
                 EditorialCard(
                     coverUrl = state.recommended.firstOrNull()?.coverUrl,
-                    onClick = { onSearch(RECOMMENDED_QUERY) },
+                    onClick = { onOpenList(recommendedTitle, RECOMMENDED_QUERY) },
                 )
             }
         }
@@ -179,7 +180,11 @@ private fun HomeContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     state.genres.forEach { genre ->
-                        GenreChip(label = genre, selected = false, onClick = { onSearch(genre) })
+                        GenreChip(
+                            label = genre.label,
+                            selected = false,
+                            onClick = { onOpenList(genre.label, genre.query) },
+                        )
                     }
                 }
             }
@@ -354,7 +359,7 @@ private fun HomeScreenPreview() {
             onAction = {},
             onBookClick = {},
             onSearch = {},
-            onScanIsbnClick = {},
+            onOpenList = { _, _ -> },
             onProfileClick = {},
         )
     }
@@ -369,7 +374,7 @@ private fun HomeScreenLoadingPreview() {
             onAction = {},
             onBookClick = {},
             onSearch = {},
-            onScanIsbnClick = {},
+            onOpenList = { _, _ -> },
             onProfileClick = {},
         )
     }

@@ -1,6 +1,7 @@
 
 package com.bookdiscovery.ui.library
-import com.bookdiscovery.ui.components.ReadingStatus
+import com.bookdiscovery.data.model.LibraryBook
+import com.bookdiscovery.data.model.ReadingStatus
 import com.bookdiscovery.data.model.Book
 
 val sampleLibraryBooks = listOf(
