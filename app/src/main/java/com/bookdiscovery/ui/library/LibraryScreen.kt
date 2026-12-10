@@ -34,6 +34,7 @@ fun LibraryScreen(
     onProgressChange: (String, Int) -> Unit,
 ) {
     var selectedStatus by remember { mutableStateOf(ReadingStatus.Reading) }
+    var bookToUpdate by remember { mutableStateOf<LibraryBook?>(null) }
     val filteredBooks = books.filter { it.status == selectedStatus }
 
     Column(modifier = Modifier.padding(16.dp)) {
@@ -90,9 +91,14 @@ fun LibraryScreen(
                                 onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Reading) },
                             ) { Text("Começar a ler") }
 
-                            ReadingStatus.Reading -> TextButton(
-                                onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Read) },
-                            ) { Text("Marcar como lido") }
+                            ReadingStatus.Reading -> Row {
+                                TextButton(onClick = { bookToUpdate = libraryBook }) {
+                                    Text("Atualizar página")
+                                }
+                                TextButton(
+                                    onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Read) },
+                                ) { Text("Marcar como lido") }
+                            }
 
                             ReadingStatus.Read -> Unit
                         }
@@ -100,6 +106,17 @@ fun LibraryScreen(
                 }
             }
         }
+    }
+
+    bookToUpdate?.let { libraryBook ->
+        UpdatePageDialog(
+            currentPage = libraryBook.currentPage,
+            onConfirm = { page ->
+                onProgressChange(libraryBook.book.id, page)
+                bookToUpdate = null
+            },
+            onDismiss = { bookToUpdate = null },
+        )
     }
 }
 
