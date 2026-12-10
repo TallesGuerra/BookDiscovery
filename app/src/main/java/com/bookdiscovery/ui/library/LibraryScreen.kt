@@ -112,7 +112,12 @@ fun LibraryScreen(
         UpdatePageDialog(
             currentPage = libraryBook.currentPage,
             onConfirm = { page ->
-                onProgressChange(libraryBook.book.id, page)
+                val safePage = if (libraryBook.totalPages > 0) {
+                    page.coerceIn(0, libraryBook.totalPages)
+                } else {
+                    page.coerceAtLeast(0)
+                }
+                onProgressChange(libraryBook.book.id, safePage)
                 bookToUpdate = null
             },
             onDismiss = { bookToUpdate = null },
