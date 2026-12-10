@@ -7,4 +7,6 @@ data class BookDetails(
     val coverUrl: String?,
     val subjects: List<String>,
     val firstPublishDate: String?,
+    // Pela API vem vazio por enquanto: o endpoint de obra só traz o código do autor, não o nome.
+    val authors: List<String> = emptyList(),
 )

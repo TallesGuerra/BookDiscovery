@@ -80,6 +80,7 @@ object MockBooks {
             coverUrl = book.coverUrl,
             subjects = subjects.toList(),
             firstPublishDate = firstPublishDate,
+            authors = book.authors,
         )
     }
 }

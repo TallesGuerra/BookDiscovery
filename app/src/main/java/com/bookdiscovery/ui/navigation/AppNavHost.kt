@@ -17,8 +17,7 @@ import com.bookdiscovery.ui.components.BookFinderBottomBar
 import com.bookdiscovery.ui.components.BookFinderDestination
 import com.bookdiscovery.ui.details.BookDetailsRoot
 import com.bookdiscovery.ui.home.HomeRoot
-import com.bookdiscovery.ui.library.LibraryScreen
-import com.bookdiscovery.ui.library.sampleLibraryBooks
+import com.bookdiscovery.ui.library.LibraryRoot
 import com.bookdiscovery.ui.profile.ProfileScreen
 import com.bookdiscovery.ui.search.SearchRoot
 import kotlinx.serialization.Serializable
@@ -95,7 +94,6 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 HomeRoot(
                     onBookClick = { id -> navController.navigate(BookDetailsRoute(id)) },
                     onSearch = { openTab(BookFinderDestination.Search) }, // texto ainda não é repassado
-                    onScanIsbnClick = { /* TODO: tela do scanner */ },
                     onProfileClick = { openTab(BookFinderDestination.Profile) },
                 )
             }
@@ -106,7 +104,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 )
             }
             composable<LibraryRoute> {
-                LibraryScreen(books = sampleLibraryBooks)
+                LibraryRoot()
             }
 
             composable<ProfileRoute> {

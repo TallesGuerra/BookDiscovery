@@ -1,14 +1,19 @@
 package com.bookdiscovery
 
+import androidx.room.Room
 import com.bookdiscovery.data.BookRepository
+import com.bookdiscovery.data.LibraryRepository
+import com.bookdiscovery.data.local.BookDatabase
 import com.bookdiscovery.data.remote.OpenLibraryApi
 import com.bookdiscovery.ui.details.BookDetailsViewModel
 import com.bookdiscovery.ui.home.HomeViewModel
+import com.bookdiscovery.ui.library.LibraryViewModel
 import com.bookdiscovery.ui.search.SearchViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import retrofit2.Retrofit
@@ -47,11 +52,20 @@ private val networkModule = module {
     }
 }
 
+private val databaseModule = module {
+    single {
+        Room.databaseBuilder(androidContext(), BookDatabase::class.java, "bookdiscovery.db").build()
+    }
+    single { get<BookDatabase>().libraryDao() }
+    single { LibraryRepository(dao = get()) }
+}
+
 private val appModule = module {
     single { BookRepository(api = get(), useMockData = USE_MOCK_DATA) }
     viewModelOf(::HomeViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::BookDetailsViewModel)
+    viewModelOf(::LibraryViewModel)
 }
 
-val appModules = listOf(networkModule, appModule)
+val appModules = listOf(networkModule, databaseModule, appModule)
