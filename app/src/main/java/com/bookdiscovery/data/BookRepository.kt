@@ -3,7 +3,7 @@ package com.bookdiscovery.data
 import com.bookdiscovery.data.model.Book
 import com.bookdiscovery.data.model.BookDetails
 import com.bookdiscovery.data.remote.OpenLibraryApi
-import com.bookdiscovery.data.remote.dto.EditionDocDto
+import com.bookdiscovery.data.remote.dto.BookDocDto
 import com.bookdiscovery.data.remote.portugueseEdition
 import com.bookdiscovery.data.remote.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -57,17 +57,25 @@ class BookRepository(
         if (useMockData) return MockBooks.getDetails(id)
         return safeCall {
             coroutineScope {
-                val edition = async { getPortugueseEdition(id) }
+                val searchDoc = async { getSearchDoc(id) }
                 val work = api.getWork(id)
                 val authors = getAuthorNames(work.authorIds)
-                work.toDomain(authors = authors, portugueseEdition = edition.await())
+                val doc = searchDoc.await()
+                work.toDomain(
+                    authors = authors,
+                    portugueseEdition = doc?.portugueseEdition(),
+                    pageCount = doc?.pageCount,
+                )
             }
         }
     }
 
-    /** Título e capa em português do livro. Se falhar, os Detalhes usam os da obra original. */
-    private suspend fun getPortugueseEdition(workId: String): EditionDocDto? = optional {
-        api.searchBooks("key:/works/$workId", limit = 1).docs.firstOrNull()?.portugueseEdition()
+    /**
+     * A obra buscada pela busca: traz o título e a capa em português e o número de páginas,
+     * que o endpoint da obra não tem. Se falhar, os Detalhes abrem só com os dados da obra.
+     */
+    private suspend fun getSearchDoc(workId: String): BookDocDto? = optional {
+        api.searchBooks("key:/works/$workId", limit = 1).docs.firstOrNull()
     }
 
     /** Busca os nomes em paralelo. Se um autor falhar, os Detalhes abrem sem ele. */

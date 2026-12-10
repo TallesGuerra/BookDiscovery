@@ -8,7 +8,11 @@ import org.junit.Test
 
 class LibraryBookEntityTest {
 
-    private fun details(authors: List<String>, firstPublishDate: String?) = BookDetails(
+    private fun details(
+        authors: List<String>,
+        firstPublishDate: String?,
+        pageCount: Int? = null,
+    ) = BookDetails(
         id = "OL1W",
         title = "Duna",
         description = null,
@@ -16,6 +20,7 @@ class LibraryBookEntityTest {
         subjects = emptyList(),
         firstPublishDate = firstPublishDate,
         authors = authors,
+        pageCount = pageCount,
     )
 
     @Test
@@ -40,6 +45,21 @@ class LibraryBookEntityTest {
         val entity = details(emptyList(), "August 1, 1965").toLibraryEntity(ReadingStatus.Read)
 
         assertEquals(1965, entity.firstPublishYear)
+    }
+
+    @Test
+    fun `page count from the api becomes the total pages`() {
+        val book = details(emptyList(), null, pageCount = 322)
+            .toLibraryEntity(ReadingStatus.WantToRead)
+            .toLibraryBook()
+
+        assertEquals(322, book.totalPages)
+        assertEquals(0, book.currentPage)
+    }
+
+    @Test
+    fun `unknown page count is saved as zero`() {
+        assertEquals(0, details(emptyList(), null).toLibraryEntity(ReadingStatus.Read).totalPages)
     }
 
     @Test

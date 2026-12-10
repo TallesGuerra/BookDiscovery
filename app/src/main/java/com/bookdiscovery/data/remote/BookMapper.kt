@@ -34,10 +34,12 @@ fun BookDocDto.toDomain(): Book {
 /**
  * @param authors nomes buscados à parte, porque a obra só traz o código de cada autor.
  * @param portugueseEdition para mostrar o mesmo título e capa em português da lista.
+ * @param pageCount vem da busca, porque a obra não traz o número de páginas.
  */
 fun WorkDto.toDomain(
     authors: List<String> = emptyList(),
     portugueseEdition: EditionDocDto? = null,
+    pageCount: Int? = null,
 ): BookDetails = BookDetails(
     id = key.toWorkId(),
     title = portugueseEdition?.title ?: title,
@@ -50,4 +52,5 @@ fun WorkDto.toDomain(
     subjects = subjects.take(10),
     firstPublishDate = firstPublishDate,
     authors = authors,
+    pageCount = pageCount?.takeIf { it > 0 },
 )

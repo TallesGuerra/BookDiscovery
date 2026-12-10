@@ -30,6 +30,12 @@ object MockBooks {
         Book("mock-10", "Cosmos", listOf("Carl Sagan"), cover(8283901), 1980),
     )
 
+    /** Páginas de cada livro, para o progresso da Biblioteca funcionar também no mock. */
+    private val pageCounts = mapOf(
+        "mock-1" to 88, "mock-2" to 256, "mock-3" to 600, "mock-4" to 264, "mock-5" to 448,
+        "mock-6" to 96, "mock-7" to 416, "mock-8" to 680, "mock-9" to 320, "mock-10" to 488,
+    )
+
     // Assuntos em português aparecem na tela; os em inglês imitam os do OpenLibrary,
     // para as buscas "subject:..." dos chips de gênero também funcionarem no mock.
     private val details: Map<String, BookDetails> = listOf(
@@ -98,6 +104,7 @@ object MockBooks {
             subjects = subjects.toList(),
             firstPublishDate = firstPublishDate,
             authors = book.authors,
+            pageCount = pageCounts[id],
         )
     }
 }
