@@ -57,7 +57,6 @@ import java.util.Calendar
 fun HomeRoot(
     onBookClick: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
@@ -68,7 +67,6 @@ fun HomeRoot(
         onAction = viewModel::onAction,
         onBookClick = onBookClick,
         onSearch = onSearch,
-        onScanIsbnClick = onScanIsbnClick,
         onProfileClick = onProfileClick,
         modifier = modifier,
     )
@@ -81,7 +79,6 @@ fun HomeScreen(
     onAction: (HomeAction) -> Unit,
     onBookClick: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -105,7 +102,6 @@ fun HomeScreen(
                 innerPadding = innerPadding,
                 onBookClick = onBookClick,
                 onSearch = onSearch,
-                onScanIsbnClick = onScanIsbnClick,
                 onProfileClick = onProfileClick,
             )
         }
@@ -119,7 +115,6 @@ private fun HomeContent(
     innerPadding: PaddingValues,
     onBookClick: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
     onProfileClick: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -139,7 +134,6 @@ private fun HomeContent(
                     query = query,
                     onQueryChange = { query = it },
                     onSearch = onSearch,
-                    onScanIsbnClick = onScanIsbnClick,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
@@ -354,7 +348,6 @@ private fun HomeScreenPreview() {
             onAction = {},
             onBookClick = {},
             onSearch = {},
-            onScanIsbnClick = {},
             onProfileClick = {},
         )
     }
@@ -369,7 +362,6 @@ private fun HomeScreenLoadingPreview() {
             onAction = {},
             onBookClick = {},
             onSearch = {},
-            onScanIsbnClick = {},
             onProfileClick = {},
         )
     }
