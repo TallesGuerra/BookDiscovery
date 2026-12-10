@@ -4,11 +4,17 @@
     <string name="search_hint">Buscar por título, autor…</string>
     <string name="search_clear">Limpar pesquisa</string>
     <string name="search_start">Digite algo para descobrir livros</string>
+    <string name="search_start_title">Descubra sua próxima leitura</string>
     <string name="search_empty">Nenhum livro encontrado</string>
+    <string name="search_empty_description">Tente pesquisar outro título ou autor.</string>
     <plurals name="search_results_count">
         <item quantity="one">%d livro encontrado</item>
         <item quantity="other">%d livros encontrados</item>
     </plurals>
+
+    <string name="search_filter_genre">Gênero: Todos</string>
+    <string name="search_filter_author">Autor</string>
+
 
     <string name="details_title">Detalhes</string>
     <string name="details_first_published">Primeira publicação: %1$s</string>
