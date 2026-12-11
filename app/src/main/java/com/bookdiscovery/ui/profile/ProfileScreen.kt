@@ -48,9 +48,25 @@ import com.bookdiscovery.ui.theme.BookFinderTheme
 
 
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    darkMode: Boolean = false,
+    onDarkModeChange: (Boolean) -> Unit = {},
+    userName: String? = null,
+    totalSaved: Int = 0,
+    totalRead: Int = 0
+) {
+    val displayName = userName?.takeIf {
+        it.isNotBlank()
+    } ?: "Leitor"
+
+    val initials = displayName.trim()
+        .split(Regex("\\s+"))
+        .take(2)
+        .map { it.first().uppercaseChar() }
+        .joinToString("")
 
     Column(
+
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
@@ -73,7 +89,7 @@ fun ProfileScreen() {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "MC",
+                    text = initials,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 20.sp
                 )
@@ -83,7 +99,7 @@ fun ProfileScreen() {
 
             Column {
                 Text(
-                    text = "Marina Costa",
+                    text = displayName,
                     style = MaterialTheme.typography.headlineMedium
 
                 )
@@ -110,14 +126,14 @@ fun ProfileScreen() {
 
             StatisticsCard(
                 title = "Total de livros salvos",
-                count = 12,
+                count = totalSaved,
                 numberColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
 
             StatisticsCard(
                 title = "Livros lidos",
-                count = 7,
+                count = totalRead,
                 numberColor = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f)
             )
@@ -127,7 +143,10 @@ fun ProfileScreen() {
         GenrePreferences()
         Spacer(modifier = Modifier.height(24.dp))
 
-        ProfileSettings()
+        ProfileSettings(
+            darkMode = darkMode,
+            onDarkModeChange = onDarkModeChange
+        )
     }
 }
 
@@ -201,7 +220,7 @@ fun ProfileScreenDarkPreview() {
         Surface(
             color = MaterialTheme.colorScheme.background
         ) {
-            ProfileScreen()
+            ProfileScreen(darkMode = true)
         }
     }
 }
@@ -290,12 +309,10 @@ fun GenrePreferences() {
 // Configurações do perfil
 
 @Composable
-fun ProfileSettings() {
-
-    var darkMode by remember {
-        mutableStateOf(false)
-    }
-
+fun ProfileSettings(
+    darkMode: Boolean,
+    onDarkModeChange: (Boolean) -> Unit
+) {
     Column {
 
         Text(
@@ -362,9 +379,7 @@ fun ProfileSettings() {
 
                     Switch(
                         checked = darkMode,
-                        onCheckedChange = {
-                            darkMode = it
-                        }
+                        onCheckedChange = onDarkModeChange
                     )
                 }
 
