@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,8 +26,16 @@ import com.bookdiscovery.ui.components.label
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
 
 @Composable
-fun LibraryScreen(books: List<LibraryBook>) {
+fun LibraryScreen(
+    books: List<LibraryBook>,
+    onBookClick: (String) -> Unit,
+    onSearchClick: () -> Unit,
+    onStatusChange: (String, ReadingStatus) -> Unit,
+    onMarkAsRead: (LibraryBook) -> Unit,
+    onProgressChange: (LibraryBook, Int) -> Unit,
+) {
     var selectedStatus by remember { mutableStateOf(ReadingStatus.Reading) }
+    var bookToUpdate by remember { mutableStateOf<LibraryBook?>(null) }
     val filteredBooks = books.filter { it.status == selectedStatus }
 
     Column(modifier = Modifier.padding(16.dp)) {
@@ -57,35 +66,72 @@ fun LibraryScreen(books: List<LibraryBook>) {
                 title = "Nenhum livro aqui",
                 description = "Os livros marcados como \"${selectedStatus.label}\" vão aparecer aqui.",
                 actionLabel = "Buscar livros",
-                onActionClick = {},
+                onActionClick = onSearchClick,
             )
         } else {
             LazyColumn(
                 modifier = Modifier.padding(top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(filteredBooks) { libraryBook ->
-                    BookListItem(
-                        title = libraryBook.book.title,
-                        author = libraryBook.book.authors.joinToString(", "),
-                        coverUrl = libraryBook.book.coverUrl,
-                        // totalPages = 0 quando ainda não sabemos o número de páginas
-                        pageCount = libraryBook.totalPages.takeIf { it > 0 },
-                        readingProgress = if (libraryBook.totalPages > 0) {
-                            libraryBook.currentPage.toFloat() / libraryBook.totalPages
-                        } else null,
-                        onClick = {},
-                    )
+                items(filteredBooks, key = { it.book.id }) { libraryBook ->
+                    Column {
+                        BookListItem(
+                            title = libraryBook.book.title,
+                            author = libraryBook.book.authors.joinToString(", "),
+                            coverUrl = libraryBook.book.coverUrl,
+                            // totalPages = 0 quando ainda não sabemos o número de páginas
+                            pageCount = libraryBook.totalPages.takeIf { it > 0 },
+                            readingProgress = if (libraryBook.totalPages > 0) {
+                                libraryBook.currentPage.toFloat() / libraryBook.totalPages
+                            } else null,
+                            onClick = { onBookClick(libraryBook.book.id) },
+                        )
+
+                        when (libraryBook.status) {
+                            ReadingStatus.WantToRead -> TextButton(
+                                onClick = { onStatusChange(libraryBook.book.id, ReadingStatus.Reading) },
+                            ) { Text("Começar a ler") }
+
+                            ReadingStatus.Reading -> Row {
+                                TextButton(onClick = { bookToUpdate = libraryBook }) {
+                                    Text("Atualizar página")
+                                }
+                                TextButton(onClick = { onMarkAsRead(libraryBook) }) {
+                                    Text("Marcar como lido")
+                                }
+                            }
+
+                            ReadingStatus.Read -> Unit
+                        }
+                    }
                 }
             }
         }
     }
+
+    bookToUpdate?.let { libraryBook ->
+        UpdatePageDialog(
+            currentPage = libraryBook.currentPage,
+            onConfirm = { page ->
+                onProgressChange(libraryBook, page)
+                bookToUpdate = null
+            },
+            onDismiss = { bookToUpdate = null },
+        )
+    }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun LibraryScreenPreview() {
     BookDiscoveryTheme {
-        LibraryScreen(books = sampleLibraryBooks)
+        LibraryScreen(
+            books = sampleLibraryBooks,
+            onBookClick = {},
+            onSearchClick = {},
+            onStatusChange = { _, _ -> },
+            onMarkAsRead = {},
+            onProgressChange = { _, _ -> },
+        )
     }
 }
