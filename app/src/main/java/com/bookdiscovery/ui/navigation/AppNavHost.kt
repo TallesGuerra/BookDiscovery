@@ -147,7 +147,11 @@ fun AppNavHost(
                 )
             }
             composable<LibraryRoute> {
-                LibraryRoot()
+                LibraryRoot(
+                    onBookClick = { id -> navController.navigate(BookDetailsRoute(id)) },
+                    // "Buscar livros" do estado vazio leva para a aba Buscar.
+                    onSearchClick = { openTab(BookFinderDestination.Search) },
+                )
             }
 
             composable<ProfileRoute> {
