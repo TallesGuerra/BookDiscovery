@@ -7,4 +7,7 @@ data class BookDetails(
     val coverUrl: String?,
     val subjects: List<String>,
     val firstPublishDate: String?,
+    val authors: List<String> = emptyList(),
+    /** Média de páginas das edições. null = a API não informou. */
+    val pageCount: Int? = null,
 )

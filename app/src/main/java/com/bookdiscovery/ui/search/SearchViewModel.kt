@@ -1,10 +1,13 @@
 package com.bookdiscovery.ui.search
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.bookdiscovery.data.AppResult
 import com.bookdiscovery.data.BookRepository
 import com.bookdiscovery.data.toMessageRes
+import com.bookdiscovery.ui.navigation.SearchRoute
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,13 +22,18 @@ import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class)
 class SearchViewModel(
+    savedStateHandle: SavedStateHandle,
     private val repository: BookRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SearchUiState())
+    /** Texto digitado na Home (vazio quando a Busca é aberta pela bottom bar). */
+    private val initialQuery: String = savedStateHandle.toRoute<SearchRoute>().query
+
+    private val _state = MutableStateFlow(SearchUiState(query = initialQuery))
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
 
-    private val queryFlow = MutableStateFlow("")
+    // Começa com o texto da Home: a busca roda sozinha, sem a pessoa digitar de novo.
+    private val queryFlow = MutableStateFlow(initialQuery)
     private var searchJob: Job? = null
 
     init {

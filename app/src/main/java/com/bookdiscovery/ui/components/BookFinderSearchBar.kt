@@ -39,9 +39,10 @@ fun BookFinderSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onScanIsbnClick: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Buscar por título, autor ou ISBN",
+    placeholder: String = "Buscar por título ou autor",
+    /** Scanner de ISBN ainda não existe: com null (padrão) o botão fica escondido. */
+    onScanIsbnClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
@@ -93,8 +94,10 @@ fun BookFinderSearchBar(
                 }
             }
 
-            IconButton(onClick = onScanIsbnClick) {
-                Icon(Icons.Outlined.QrCodeScanner, contentDescription = "Escanear ISBN", tint = colors.primary)
+            if (onScanIsbnClick != null) {
+                IconButton(onClick = onScanIsbnClick) {
+                    Icon(Icons.Outlined.QrCodeScanner, contentDescription = "Escanear ISBN", tint = colors.primary)
+                }
             }
         }
     }
@@ -106,9 +109,9 @@ private fun BookFinderSearchBarPreview() {
     BookFinderTheme {
         Surface {
             Column(Modifier.padding(20.dp)) {
-                BookFinderSearchBar(query = "", onQueryChange = {}, onSearch = {}, onScanIsbnClick = {})
+                BookFinderSearchBar(query = "", onQueryChange = {}, onSearch = {})
                 Spacer(Modifier.height(12.dp))
-                BookFinderSearchBar(query = "Torto arado", onQueryChange = {}, onSearch = {}, onScanIsbnClick = {})
+                BookFinderSearchBar(query = "Torto arado", onQueryChange = {}, onSearch = {})
             }
         }
     }

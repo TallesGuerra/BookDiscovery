@@ -1,18 +1,56 @@
 <resources>
     <string name="app_name">Book Discovery</string>
+
+    <!-- ONBOARDING -->
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_next">Próximo</string>
+    <string name="onboarding_start">Começar</string>
+    <string name="onboarding_welcome_title">Descubra sua próxima leitura</string>
+    <string name="onboarding_welcome_description">Encontre livros em português e monte a sua biblioteca.</string>
+    <string name="onboarding_feature_explore">Explore por gênero e pelos mais lidos</string>
+    <string name="onboarding_feature_library">Salve os livros que quer ler</string>
+    <string name="onboarding_feature_progress">Acompanhe o que você está lendo</string>
+    <string name="onboarding_name_title">Como podemos te chamar?</string>
+    <string name="onboarding_name_description">Seu nome fica salvo só neste aparelho. Se preferir, deixe em branco.</string>
+    <string name="onboarding_name_label">Seu nome</string>
+
+    <!-- HOME -->
+    <string name="home_greeting_morning">Bom dia</string>
+    <string name="home_greeting_afternoon">Boa tarde</string>
+    <string name="home_greeting_evening">Boa noite</string>
+    <!-- Saudação com o nome: "Bom dia, Ana" -->
+    <string name="home_greeting_with_name">%1$s, %2$s</string>
+    <string name="home_title">O que vamos ler hoje?</string>
+    <string name="home_open_profile">Abrir perfil</string>
+    <string name="home_section_popular">Livros populares</string>
+    <string name="home_section_popular_action">Explorar</string>
+    <string name="home_section_recommended">Recomendados para você</string>
+    <string name="home_recommended_overline">Seleção editorial</string>
+    <string name="home_recommended_title">Ciência, ficção e grandes ideias</string>
+    <string name="home_recommended_description">Títulos escolhidos para você começar a explorar.</string>
+    <string name="home_section_genres">Explore por gênero</string>
+
+    <!-- Lista por tema -->
+    <string name="book_list_empty_title">Nenhum livro neste tema</string>
+    <string name="book_list_empty_description">Ainda não encontramos livros em português sobre este assunto.</string>
+
+    <!-- SEARCH -->
     <string name="search_title">Buscar livros</string>
     <string name="search_hint">Buscar por título, autor…</string>
     <string name="search_clear">Limpar pesquisa</string>"
     <string name="search_start">Digite algo para descobrir livros</string>
     <string name="search_empty">Nenhum livro encontrado</string>
 
+    <!-- DETAILS -->
     <string name="details_title">Detalhes</string>
     <string name="details_first_published">Primeira publicação: %1$s</string>
     <string name="details_no_description">Sem descrição disponível.</string>
 
+    <!-- ACTIONS -->
     <string name="action_retry">Tentar novamente</string>
     <string name="action_back">Voltar</string>
 
+    <!-- ERROR -->
     <string name="error_network">Sem conexão com a internet.</string>
     <string name="error_not_found">Livro não encontrado.</string>
     <string name="error_server">O servidor está com problemas. Tente mais tarde.</string>

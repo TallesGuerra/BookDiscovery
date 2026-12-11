@@ -16,4 +16,20 @@ data class BookDocDto(
     @SerialName("author_name") val authorNames: List<String> = emptyList(),
     @SerialName("cover_i") val coverId: Long? = null,
     @SerialName("first_publish_year") val firstPublishYear: Int? = null,
+    /** Média de páginas entre as edições. As edições em si não trazem esse número na busca. */
+    @SerialName("number_of_pages_median") val pageCount: Int? = null,
+    /** Edição escolhida pela API conforme o parâmetro lang (vem só uma). */
+    val editions: EditionsDto? = null,
+)
+
+@Serializable
+data class EditionsDto(
+    val docs: List<EditionDocDto> = emptyList(),
+)
+
+@Serializable
+data class EditionDocDto(
+    val title: String? = null,
+    val language: List<String> = emptyList(),
+    @SerialName("cover_i") val coverId: Long? = null,
 )
