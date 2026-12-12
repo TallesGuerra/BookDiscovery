@@ -1,44 +1,52 @@
 package com.bookdiscovery.ui.search
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookdiscovery.R
 import com.bookdiscovery.data.model.Book
-import com.bookdiscovery.ui.components.BookListItem
+import com.bookdiscovery.ui.components.BookCoverImage
+import com.bookdiscovery.ui.components.BookFinderSearchBar
 import com.bookdiscovery.ui.components.BookListItemSkeleton
+import com.bookdiscovery.ui.components.EmptyStateView
 import com.bookdiscovery.ui.components.ErrorStateView
+import com.bookdiscovery.ui.components.GenreChip
 import com.bookdiscovery.ui.theme.BookDiscoveryTheme
+import com.bookdiscovery.ui.theme.MonoSmall
 import org.koin.androidx.compose.koinViewModel
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.IconButton
 
 /** Ponto de entrada stateful: conecta o ViewModel à UI. */
 @Composable
@@ -64,9 +72,7 @@ fun SearchScreen(
                 title = {
                     Text(
                         text = stringResource(R.string.search_title),
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 26.sp
+                        style = MaterialTheme.typography.headlineLarge
                     )
                 }
             )
@@ -77,32 +83,37 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = { onAction(SearchAction.QueryChanged(it)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(28.dp),
-                trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { onAction(SearchAction.QueryChanged("")) }) {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = stringResource(R.string.search_clear)
-                            )
-                        }
-                    }
+            BookFinderSearchBar(
+                query = state.query,
+                onQueryChange = {
+                    onAction(SearchAction.QueryChanged(it))
                 },
+                onSearch = {},
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when {
-                    state.isLoading -> Column(modifier = Modifier.fillMaxSize()) {
-                        repeat(3) { BookListItemSkeleton() }
+                    state.isLoading -> Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        repeat(3) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant,
+                                ),
+                            ) {
+                                BookListItemSkeleton()
+                            }
+                        }
                     }
 
                     state.errorRes != null -> ErrorStateView(
@@ -111,28 +122,36 @@ fun SearchScreen(
                         actionLabel = stringResource(R.string.action_retry),
                     )
 
-                    state.showEmptyResult -> Text(
-                        text = stringResource(R.string.search_empty),
-                        style = MaterialTheme.typography.bodyLarge,
+                    state.showEmptyResult -> EmptyStateView(
+                        title = stringResource(R.string.search_empty),
+                        description = stringResource(R.string.search_empty_description),
+                        actionLabel = stringResource(R.string.search_clear),
+                        onActionClick = {
+                            onAction(SearchAction.QueryChanged(""))
+                        },
                     )
 
-                    state.books.isEmpty() -> Text(
-                        text = stringResource(R.string.search_start),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    state.books.isEmpty() -> SearchInitialState()
 
                     else -> LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        item {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.search_results_count,
+                                    state.books.size,
+                                    state.books.size,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         items(state.books, key = { it.id }) { book ->
-                            BookListItem(
-                                title = book.title,
-                                author = book.authors.joinToString(", "),
-                                coverUrl = book.coverUrl,
-                                year = book.firstPublishYear,
-                                onClick = { onBookClick(book.id) }
+                            SearchBookCard(
+                                book = book, onClick = { onBookClick(book.id) },
                             )
                         }
                     }
@@ -141,8 +160,153 @@ fun SearchScreen(
         }
     }
 }
+@Composable
+private fun SearchInitialState() {
+    val colors = MaterialTheme.colorScheme
 
-@Preview(showBackground = true)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .background(
+                    color = colors.surfaceContainerHigh,
+                    shape = CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.search_start_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = colors.onSurface,
+            textAlign = TextAlign.Center,
+        )
+
+        Text(
+            text = stringResource(R.string.search_start),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun SearchBookCard(
+    book: Book,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BookCoverImage(
+                coverUrl = book.coverUrl,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.size(
+                    width = 56.dp,
+                    height = 80.dp,
+                ),
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Text(
+                    text = book.authors.joinToString(", "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                book.firstPublishYear?.let { year ->
+                    Text(
+                        text = year.toString(),
+                        style = MonoSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchFilters(
+    onGenreClick: () -> Unit,
+    onAuthorClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        GenreChip(
+            label = stringResource(R.string.search_filter_genre),
+            selected = false,
+            onClick = onGenreClick,
+        )
+
+        GenreChip(
+            label = stringResource(R.string.search_filter_author),
+            selected = false,
+            onClick = onAuthorClick,
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchFiltersPreview() {
+    BookDiscoveryTheme {
+        SearchFilters(
+            onGenreClick = {},
+            onAuthorClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
 @Composable
 private fun SearchScreenPreview() {
     BookDiscoveryTheme {
@@ -153,6 +317,62 @@ private fun SearchScreenPreview() {
                     Book("OL27448W", "The Lord of the Rings", listOf("J.R.R. Tolkien"), null, 1954),
                     Book("OL262758W", "The Hobbit", listOf("J.R.R. Tolkien"), null, 1937),
                 ),
+            ),
+            onAction = {},
+            onBookClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchInitialPreview() {
+    BookDiscoveryTheme {
+        SearchScreen(
+            state = SearchUiState(),
+            onAction = {},
+            onBookClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchLoadingPreview() {
+    BookDiscoveryTheme {
+        SearchScreen(
+            state = SearchUiState(
+                query = "tolkien",
+                isLoading = true,
+            ),
+            onAction = {},
+            onBookClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchEmptyPreview() {
+    BookDiscoveryTheme {
+        SearchScreen(
+            state = SearchUiState(
+                query = "xyz123",
+            ),
+            onAction = {},
+            onBookClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchErrorPreview() {
+    BookDiscoveryTheme {
+        SearchScreen(
+            state = SearchUiState(
+                query = "tolkien",
+                errorRes = R.string.error_network,
             ),
             onAction = {},
             onBookClick = {},
