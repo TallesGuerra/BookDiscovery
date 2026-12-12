@@ -37,14 +37,35 @@
     <!-- SEARCH -->
     <string name="search_title">Buscar livros</string>
     <string name="search_hint">Buscar por título, autor…</string>
-    <string name="search_clear">Limpar pesquisa</string>"
+    <string name="search_clear">Limpar pesquisa</string>
     <string name="search_start">Digite algo para descobrir livros</string>
+    <string name="search_start_title">Descubra sua próxima leitura</string>
     <string name="search_empty">Nenhum livro encontrado</string>
+    <string name="search_empty_description">Tente pesquisar outro título ou autor.</string>
+    <plurals name="search_results_count">
+        <item quantity="one">%d livro encontrado</item>
+        <item quantity="other">%d livros encontrados</item>
+    </plurals>
+
+    <string name="search_filter_genre">Gênero: Todos</string>
+    <string name="search_filter_author">Autor</string>
+
 
     <!-- DETAILS -->
-    <string name="details_title">Detalhes</string>
+    <string name="details_title">Detalhes do livro</string>
     <string name="details_first_published">Primeira publicação: %1$s</string>
     <string name="details_no_description">Sem descrição disponível.</string>
+    <string name="details_subject">Assunto</string>
+    <string name="details_pages">Páginas (média)</string>
+    <string name="details_unavailable">Não informado</string>
+    <string name="details_synopsis">Sinopse</string>
+    <string name="details_read_more">Ler sinopse completa</string>
+    <string name="details_read_less">Mostrar menos</string>
+    <string name="details_add_to_library">Adicionar à biblioteca</string>
+    <string name="details_remove_from_library">Remover da biblioteca</string>
+
+
+
 
     <!-- ACTIONS -->
     <string name="action_retry">Tentar novamente</string>
