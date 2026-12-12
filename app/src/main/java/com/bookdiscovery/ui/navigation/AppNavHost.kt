@@ -30,10 +30,9 @@ import com.bookdiscovery.ui.details.BookDetailsRoot
 import com.bookdiscovery.ui.home.HomeRoot
 import com.bookdiscovery.ui.library.LibraryRoot
 import com.bookdiscovery.ui.onboarding.OnboardingRoot
-import com.bookdiscovery.ui.profile.ProfileScreen
+import com.bookdiscovery.ui.profile.ProfileRoot
 import com.bookdiscovery.ui.search.SearchRoot
 import kotlinx.serialization.Serializable
-import androidx.compose.runtime.rememberUpdatedState
 
 /** Rotas type-safe (Navigation Compose 2.8+). */
 @Serializable
@@ -84,17 +83,7 @@ private fun NavDestination.toTab(): BookFinderDestination? = when {
 fun AppNavHost(
     showOnboarding: Boolean,
     modifier: Modifier = Modifier,
-    darkMode: Boolean = false,
-    onDarkModeChange: (Boolean) -> Unit = {},
-    userName: String? = null,
-    totalSaved: Int = 0,
-    totalRead: Int = 0
 ) {
-    val currentDarkMode by rememberUpdatedState(darkMode)
-    val currentOnDarkModeChange by rememberUpdatedState(onDarkModeChange)
-    val currentUserName by rememberUpdatedState(userName)
-    val currentTotalSaved by rememberUpdatedState(totalSaved)
-    val currentTotalRead by rememberUpdatedState(totalRead)
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = backStackEntry?.destination?.toTab()
@@ -189,13 +178,7 @@ fun AppNavHost(
             }
 
             composable<ProfileRoute> {
-                ProfileScreen(
-                    darkMode = currentDarkMode,
-                    onDarkModeChange = currentOnDarkModeChange,
-                    userName = currentUserName,
-                    totalSaved = currentTotalSaved,
-                    totalRead = currentTotalRead
-                )
+                ProfileRoot()
             }
 
             composable<BookDetailsRoute> {

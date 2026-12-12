@@ -15,7 +15,9 @@ import com.bookdiscovery.ui.details.BookDetailsViewModel
 import com.bookdiscovery.ui.home.HomeViewModel
 import com.bookdiscovery.ui.library.LibraryViewModel
 import com.bookdiscovery.ui.navigation.BookListRoute
+import com.bookdiscovery.ui.navigation.SearchRoute
 import com.bookdiscovery.ui.onboarding.OnboardingViewModel
+import com.bookdiscovery.ui.profile.ProfileViewModel
 import com.bookdiscovery.ui.search.SearchViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -76,10 +78,13 @@ private val appModule = module {
     single { SettingsRepository(androidContext()) }
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::HomeViewModel)
-    viewModelOf(::SearchViewModel)
     viewModelOf(::BookDetailsViewModel)
     viewModelOf(::LibraryViewModel)
+    viewModelOf(::ProfileViewModel)
     // A rota é lida aqui, e não no ViewModel, para ele poder ser testado sem Android.
+    viewModel {
+        SearchViewModel(initialQuery = get<SavedStateHandle>().toRoute<SearchRoute>().query, repository = get())
+    }
     viewModel {
         BookListViewModel(route = get<SavedStateHandle>().toRoute<BookListRoute>(), repository = get())
     }

@@ -25,9 +25,11 @@
     <string name="home_section_popular">Livros populares</string>
     <string name="home_section_popular_action">Explorar</string>
     <string name="home_section_recommended">Recomendados para você</string>
-    <string name="home_recommended_overline">Seleção editorial</string>
     <string name="home_recommended_title">Ciência, ficção e grandes ideias</string>
-    <string name="home_recommended_description">Títulos escolhidos para você começar a explorar.</string>
+    <!-- Abaixo de "Recomendados para você": "Com base em Romance e Terror" -->
+    <string name="home_recommended_based_on">Com base em %1$s</string>
+    <!-- Entre os dois últimos itens de uma lista: "Romance, Fantasia e Terror". As aspas mantêm os espaços. -->
+    <string name="list_last_separator">" e "</string>
     <string name="home_section_genres">Explore por gênero</string>
 
     <!-- Lista por tema -->
@@ -43,6 +45,11 @@
     <string name="search_start_title">Descubra sua próxima leitura</string>
     <string name="search_empty">Nenhum livro encontrado</string>
     <string name="search_empty_description">Tente pesquisar outro título ou autor.</string>
+    <string name="library_count_zero">Nenhum livro</string>
+    <plurals name="library_count">
+        <item quantity="one">%d livro</item>
+        <item quantity="other">%d livros</item>
+    </plurals>
     <plurals name="search_results_count">
         <item quantity="one">%d livro encontrado</item>
         <item quantity="other">%d livros encontrados</item>
@@ -58,6 +65,10 @@
     <string name="details_no_description">Sem descrição disponível.</string>
     <string name="details_subject">Assunto</string>
     <string name="details_pages">Páginas (média)</string>
+
+    <!-- Páginas nas listas de livros -->
+    <string name="book_pages_total">%1$d páginas</string>
+    <string name="book_pages_read">%1$d de %2$d páginas</string>
     <string name="details_unavailable">Não informado</string>
     <string name="details_synopsis">Sinopse</string>
     <string name="details_read_more">Ler sinopse completa</string>
@@ -68,9 +79,24 @@
 
 
 
+    <!-- PROFILE -->
+    <string name="profile_no_name">Seu perfil</string>
+    <string name="profile_edit_name">Alterar nome</string>
+    <string name="profile_total_saved">Total de livros salvos</string>
+    <string name="profile_total_read">Livros lidos</string>
+    <string name="profile_genres_title">Preferências de gênero</string>
+    <string name="profile_genres_description">Usamos para escolher os recomendados da Home.</string>
+    <string name="profile_settings_title">Configurações</string>
+    <string name="profile_theme">Tema</string>
+    <string name="profile_theme_system">Sistema</string>
+    <string name="profile_theme_light">Claro</string>
+    <string name="profile_theme_dark">Escuro</string>
+
     <!-- ACTIONS -->
     <string name="action_retry">Tentar novamente</string>
     <string name="action_back">Voltar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
 
     <!-- SEM CONEXÃO -->
     <string name="offline_banner">Sem internet. Sua biblioteca continua disponível.</string>

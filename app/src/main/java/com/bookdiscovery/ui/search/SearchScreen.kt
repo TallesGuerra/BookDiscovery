@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,9 +25,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -133,33 +139,93 @@ fun SearchScreen(
 
                     state.books.isEmpty() -> SearchInitialState()
 
-                    else -> LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        item {
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.search_results_count,
-                                    state.books.size,
-                                    state.books.size,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        items(state.books, key = { it.id }) { book ->
-                            SearchBookCard(
-                                book = book, onClick = { onBookClick(book.id) },
-                            )
-                        }
+                    else -> SearchResults(
+                        state = state,
+                        onAction = onAction,
+                        onBookClick = onBookClick,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchResults(
+    state: SearchUiState,
+    onAction: (SearchAction) -> Unit,
+    onBookClick: (String) -> Unit,
+) {
+    // Uma busca nova volta a lista para o topo.
+    val listState = key(state.query) { rememberLazyListState() }
+
+    // Perto do fim da lista (faltando LOAD_MORE_THRESHOLD itens), pede a próxima página.
+    val nearEnd by remember(listState) {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            lastVisible >= listState.layoutInfo.totalItemsCount - LOAD_MORE_THRESHOLD
+        }
+    }
+    // books.size na chave: se a página nova couber toda na tela, ainda estamos no fim e pede outra.
+    LaunchedEffect(nearEnd, state.books.size) {
+        if (nearEnd && state.canLoadMore) onAction(SearchAction.LoadMore)
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "results-count") {
+            Text(
+                text = pluralStringResource(
+                    R.plurals.search_results_count,
+                    state.books.size,
+                    state.books.size,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items(state.books, key = { it.id }) { book ->
+            SearchBookCard(
+                book = book, onClick = { onBookClick(book.id) },
+            )
+        }
+
+        when {
+            state.isLoadingMore -> item(key = "loading-more") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    BookListItemSkeleton()
+                }
+            }
+
+            state.loadMoreFailed -> item(key = "load-more-error") {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(R.string.book_list_load_more_error),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = { onAction(SearchAction.RetryLoadMore) }) {
+                        Text(stringResource(R.string.action_retry))
                     }
                 }
             }
         }
     }
 }
+
+private const val LOAD_MORE_THRESHOLD = 5
 @Composable
 private fun SearchInitialState() {
     val colors = MaterialTheme.colorScheme
