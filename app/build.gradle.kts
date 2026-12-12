@@ -15,16 +15,35 @@ android {
         applicationId = "com.bookdiscovery"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // O workflow de Release passa a versão pela tag (v1.2.0 → "1.2.0").
+        // No Android Studio ficam os valores fixos.
+        versionCode = providers.environmentVariable("VERSION_CODE").orNull?.toInt() ?: 1
+        versionName = providers.environmentVariable("VERSION_NAME").orNull ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // A chave de assinatura só existe no GitHub (secrets) e nunca vai para o repositório.
+    // Sem ela (no Android Studio, por exemplo), o build de release sai sem assinatura.
+    val keystoreFile = providers.environmentVariable("KEYSTORE_FILE").orNull
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("KEY_PASSWORD").orNull
+            }
+        }
     }
 
     buildTypes {
         release {
             optimization {
                 enable = false
+            }
+            if (keystoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
