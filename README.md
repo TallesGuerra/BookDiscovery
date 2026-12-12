@@ -15,14 +15,14 @@ Funciona do Android 8.0 em diante.
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/home.png" width="220" alt="Home"><br>Home</td>
-    <td align="center"><img src="docs/screenshots/recommended.png" width="220" alt="Recomendados"><br>Recomendados pelos seus gêneros</td>
+    <td align="center"><img src="docs/screenshots/recommended.png" width="220" alt="Recomendados"><br>Recomendados</td>
     <td align="center"><img src="docs/screenshots/search.png" width="220" alt="Busca"><br>Busca</td>
     <td align="center"><img src="docs/screenshots/details.png" width="220" alt="Detalhes"><br>Detalhes</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/library.png" width="220" alt="Biblioteca"><br>Biblioteca</td>
     <td align="center"><img src="docs/screenshots/profile.png" width="220" alt="Perfil"><br>Perfil</td>
-    <td align="center"><img src="docs/screenshots/home-light.png" width="220" alt="Home no tema claro"><br>Tema claro</td>
+    <td align="center"><img src="docs/screenshots/home-light.png" width="220" alt="Home no tema claro"><br>Tema light</td>
     <td></td>
   </tr>
 </table>
@@ -119,9 +119,9 @@ app/src/main/java/com/bookdiscovery/
 | Quem | Parte do app |
 |---|---|
 | [Talles Guerra](https://github.com/TallesGuerra) | Tech lead: base do app, Home, navegação, onboarding, CI/CD |
-| Nicolas | Busca e Detalhes |
+| [Nicolas](https://github.com/nicolascruzperes) | Busca e Detalhes |
 | [Henrique](https://github.com/RickNunesSouza) | Biblioteca |
-| Mércia | Perfil |
+| [Mércia](https://github.com/mmuniz18) | Perfil |
 
 ## Créditos
 
