@@ -6,6 +6,7 @@ import androidx.room.Room
 import com.bookdiscovery.data.BookRepository
 import com.bookdiscovery.data.LibraryRepository
 import com.bookdiscovery.data.NetworkMonitor
+import com.bookdiscovery.data.SettingsRepository
 import com.bookdiscovery.data.UserProfileRepository
 import com.bookdiscovery.data.local.BookDatabase
 import com.bookdiscovery.data.remote.OpenLibraryApi
@@ -72,6 +73,7 @@ private val appModule = module {
     single { BookRepository(api = get(), useMockData = USE_MOCK_DATA) }
     single { UserProfileRepository(context = androidContext()) }
     single { NetworkMonitor(context = androidContext()) }
+    single { SettingsRepository(androidContext()) }
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SearchViewModel)
