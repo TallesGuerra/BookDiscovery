@@ -52,9 +52,20 @@
 
 
     <!-- DETAILS -->
-    <string name="details_title">Detalhes</string>
+    <string name="details_title">Detalhes do livro</string>
     <string name="details_first_published">Primeira publicação: %1$s</string>
     <string name="details_no_description">Sem descrição disponível.</string>
+    <string name="details_subject">Assunto</string>
+    <string name="details_pages">Páginas (média)</string>
+    <string name="details_unavailable">Não informado</string>
+    <string name="details_synopsis">Sinopse</string>
+    <string name="details_read_more">Ler sinopse completa</string>
+    <string name="details_read_less">Mostrar menos</string>
+    <string name="details_add_to_library">Adicionar à biblioteca</string>
+    <string name="details_remove_from_library">Remover da biblioteca</string>
+
+
+
 
     <!-- ACTIONS -->
     <string name="action_retry">Tentar novamente</string>

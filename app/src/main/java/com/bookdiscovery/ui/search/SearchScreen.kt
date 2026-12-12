@@ -89,9 +89,6 @@ fun SearchScreen(
                     onAction(SearchAction.QueryChanged(it))
                 },
                 onSearch = {},
-                onScanIsbnClick = {
-                    // TODO: Integrar leitor de ISBN, se for preciso
-                },
                 modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
