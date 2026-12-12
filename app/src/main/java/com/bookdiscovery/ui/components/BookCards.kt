@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.bookdiscovery.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -108,7 +110,10 @@ fun BookCard(
     }
 }
 
-/** `readingProgress` entre 0f e 1f exibe a barra de leitura. */
+/**
+ * `readingProgress` entre 0f e 1f exibe a barra de leitura.
+ * `currentPage` junto com `pageCount` troca "322 páginas" por "50 de 322 páginas".
+ */
 @Composable
 fun BookListItem(
     title: String,
@@ -119,6 +124,7 @@ fun BookListItem(
     year: Int? = null,
     pageCount: Int? = null,
     readingProgress: Float? = null,
+    currentPage: Int? = null,
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -154,7 +160,11 @@ fun BookListItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            val meta = listOfNotNull(year?.toString(), pageCount?.let { "$it págs." }).joinToString(" • ")
+            val pages = pageCount?.let { total ->
+                if (currentPage != null) stringResource(R.string.book_pages_read, currentPage, total)
+                else stringResource(R.string.book_pages_total, total)
+            }
+            val meta = listOfNotNull(year?.toString(), pages).joinToString(" • ")
             if (meta.isNotEmpty()) {
                 Text(text = meta, style = MonoSmall, color = colors.onSurfaceVariant)
             }
@@ -199,7 +209,7 @@ private fun BookListItemPreview() {
         Surface {
             Column {
                 BookListItem("O Avesso da Pele", "Jeferson Tenório", null, onClick = {}, year = 2020, pageCount = 192)
-                BookListItem("Grande Sertão: Veredas", "Guimarães Rosa", null, onClick = {}, year = 1956, pageCount = 560, readingProgress = 0.42f)
+                BookListItem("Grande Sertão: Veredas", "Guimarães Rosa", null, onClick = {}, year = 1956, pageCount = 560, readingProgress = 0.42f, currentPage = 235)
             }
         }
     }

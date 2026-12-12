@@ -15,6 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.bookdiscovery.R
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookdiscovery.data.model.LibraryBook
@@ -44,7 +47,9 @@ fun LibraryScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = "${books.size} livros",
+            // Em português o Android trata 0 como singular ("0 livro"), por isso o zero tem texto próprio.
+            text = if (books.isEmpty()) stringResource(R.string.library_count_zero)
+            else pluralStringResource(R.plurals.library_count, books.size, books.size),
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -84,6 +89,10 @@ fun LibraryScreen(
                             readingProgress = if (libraryBook.totalPages > 0) {
                                 libraryBook.currentPage.toFloat() / libraryBook.totalPages
                             } else null,
+                            // "50 de 322 páginas" só depois de começar; em "Quero ler" fica o total.
+                            currentPage = libraryBook.currentPage.takeIf {
+                                libraryBook.status != ReadingStatus.WantToRead
+                            },
                             onClick = { onBookClick(libraryBook.book.id) },
                         )
 

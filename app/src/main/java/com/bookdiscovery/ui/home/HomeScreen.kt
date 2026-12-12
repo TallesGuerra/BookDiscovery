@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookdiscovery.R
 import com.bookdiscovery.data.MockBooks
 import com.bookdiscovery.data.model.Book
+import com.bookdiscovery.data.model.Genre
+import com.bookdiscovery.ui.components.UserAvatar
 import com.bookdiscovery.ui.components.BookCard
 import com.bookdiscovery.ui.components.BookCardSkeleton
 import com.bookdiscovery.ui.components.BookCoverImage
@@ -161,12 +163,34 @@ private fun HomeContent(
         }
 
         item(key = "recommended") {
-            val recommendedTitle = stringResource(R.string.home_recommended_title)
+            // Com gêneros no Perfil, recomenda esses gêneros; sem, a seleção editorial.
+            val favorites = state.favoriteGenres
+            val favoritesLabel = favorites.joinLabels(stringResource(R.string.list_last_separator))
+            val subtitle =
+                if (favorites.isEmpty()) stringResource(R.string.home_recommended_title)
+                else stringResource(R.string.home_recommended_based_on, favoritesLabel)
+            val listTitle =
+                if (favorites.isEmpty()) stringResource(R.string.home_recommended_title) else favoritesLabel
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(title = stringResource(R.string.home_section_recommended))
-                EditorialCard(
-                    coverUrl = state.recommended.firstOrNull()?.coverUrl,
-                    onClick = { onOpenList(recommendedTitle, RECOMMENDED_QUERY) },
+                Column {
+                    SectionHeader(
+                        title = stringResource(R.string.home_section_recommended),
+                        actionLabel = stringResource(R.string.home_section_popular_action),
+                        onAction = { onOpenList(listTitle, state.recommendedQuery) },
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+                BookCarousel(
+                    books = state.recommended,
+                    isLoading = state.isLoading || state.isLoadingRecommended,
+                    onBookClick = onBookClick,
                 )
             }
         }
@@ -226,21 +250,12 @@ private fun HomeHeader(userName: String?, onProfileClick: () -> Unit) {
                 color = colors.onSurface,
             )
         }
-        Surface(
+        UserAvatar(
+            name = userName,
+            size = 40.dp,
             onClick = onProfileClick,
-            modifier = Modifier.size(40.dp),
-            shape = CircleShape,
-            color = colors.surfaceContainerHigh,
-            border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.6f)),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Outlined.Person,
-                    contentDescription = stringResource(R.string.home_open_profile),
-                    tint = colors.onSurfaceVariant,
-                )
-            }
-        }
+            contentDescription = stringResource(R.string.home_open_profile),
+        )
     }
 }
 
@@ -300,60 +315,6 @@ private fun BookCarousel(
 }
 
 @Composable
-private fun EditorialCard(coverUrl: String?, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.4f)),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BookCoverImage(
-                coverUrl = coverUrl,
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.size(width = 64.dp, height = 96.dp),
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_recommended_overline).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.secondary,
-                )
-                Text(
-                    text = stringResource(R.string.home_recommended_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.home_recommended_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                contentDescription = null,
-                tint = colors.outline,
-            )
-        }
-    }
-}
-
-@PreviewLightDark
-@Composable
 private fun HomeScreenPreview() {
     BookFinderTheme {
         HomeScreen(
@@ -381,3 +342,8 @@ private fun HomeScreenLoadingPreview() {
         )
     }
 }
+
+/** "Romance", "Romance e Terror", "Romance, Fantasia e Terror". */
+private fun List<Genre>.joinLabels(lastSeparator: String): String =
+    if (size <= 1) joinToString { it.label }
+    else dropLast(1).joinToString(", ") { it.label } + lastSeparator + last().label
