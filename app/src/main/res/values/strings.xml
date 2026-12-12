@@ -51,6 +51,9 @@
     <string name="action_retry">Tentar novamente</string>
     <string name="action_back">Voltar</string>
 
+    <!-- SEM CONEXÃO -->
+    <string name="offline_banner">Sem internet. Sua biblioteca continua disponível.</string>
+
     <!-- ERROR -->
     <string name="error_network">Sem conexão com a internet.</string>
     <string name="error_not_found">Livro não encontrado.</string>

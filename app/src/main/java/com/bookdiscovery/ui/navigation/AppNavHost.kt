@@ -1,7 +1,12 @@
 package com.bookdiscovery.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -14,6 +19,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookdiscovery.data.NetworkMonitor
+import com.bookdiscovery.ui.components.OfflineBanner
+import org.koin.compose.koinInject
 import com.bookdiscovery.ui.booklist.BookListRoot
 import com.bookdiscovery.ui.components.BookFinderBottomBar
 import com.bookdiscovery.ui.components.BookFinderDestination
@@ -78,6 +87,8 @@ fun AppNavHost(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = backStackEntry?.destination?.toTab()
+    val networkMonitor = koinInject<NetworkMonitor>()
+    val isOnline by networkMonitor.isOnline.collectAsStateWithLifecycle(initialValue = true)
 
     // Troca de aba sem empilhar telas e guardando o estado de cada uma.
     fun openTab(tab: BookFinderDestination) {
@@ -94,8 +105,20 @@ fun AppNavHost(
         // e abre o teclado. Com a raiz focável, ela recebe esse foco e o teclado fica fechado.
         modifier = modifier.focusable(),
         bottomBar = {
-            if (currentTab != null) {
-                BookFinderBottomBar(current = currentTab, onSelect = { openTab(it) })
+            Column {
+                // Aparece em qualquer tela, logo acima da bottom bar (ou no rodapé, onde ela não existe).
+                AnimatedVisibility(
+                    visible = !isOnline,
+                    enter = expandVertically(),
+                    exit = shrinkVertically(),
+                ) {
+                    OfflineBanner(
+                        modifier = if (currentTab == null) Modifier.navigationBarsPadding() else Modifier,
+                    )
+                }
+                if (currentTab != null) {
+                    BookFinderBottomBar(current = currentTab, onSelect = { openTab(it) })
+                }
             }
         },
     ) { innerPadding ->
