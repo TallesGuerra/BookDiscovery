@@ -1,8 +1,11 @@
 package com.bookdiscovery
 
+import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.toRoute
 import androidx.room.Room
 import com.bookdiscovery.data.BookRepository
 import com.bookdiscovery.data.LibraryRepository
+import com.bookdiscovery.data.NetworkMonitor
 import com.bookdiscovery.data.SettingsRepository
 import com.bookdiscovery.data.UserProfileRepository
 import com.bookdiscovery.data.local.BookDatabase
@@ -11,6 +14,7 @@ import com.bookdiscovery.ui.booklist.BookListViewModel
 import com.bookdiscovery.ui.details.BookDetailsViewModel
 import com.bookdiscovery.ui.home.HomeViewModel
 import com.bookdiscovery.ui.library.LibraryViewModel
+import com.bookdiscovery.ui.navigation.BookListRoute
 import com.bookdiscovery.ui.onboarding.OnboardingViewModel
 import com.bookdiscovery.ui.search.SearchViewModel
 import kotlinx.serialization.json.Json
@@ -18,6 +22,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import retrofit2.Retrofit
@@ -67,13 +72,17 @@ private val databaseModule = module {
 private val appModule = module {
     single { BookRepository(api = get(), useMockData = USE_MOCK_DATA) }
     single { UserProfileRepository(context = androidContext()) }
+    single { NetworkMonitor(context = androidContext()) }
     single { SettingsRepository(androidContext()) }
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::BookDetailsViewModel)
     viewModelOf(::LibraryViewModel)
-    viewModelOf(::BookListViewModel)
+    // A rota é lida aqui, e não no ViewModel, para ele poder ser testado sem Android.
+    viewModel {
+        BookListViewModel(route = get<SavedStateHandle>().toRoute<BookListRoute>(), repository = get())
+    }
 }
 
 val appModules = listOf(networkModule, databaseModule, appModule)
