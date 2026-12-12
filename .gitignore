@@ -14,3 +14,7 @@
 .cxx
 local.properties
 .kotlin/
+
+# Chave de assinatura do APK: fica só no seu PC e nos secrets do GitHub
+*.jks
+*.keystore

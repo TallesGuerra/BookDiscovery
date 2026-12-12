@@ -1,0 +1,62 @@
+# Gera o APK assinado e publica uma Release no GitHub quando uma tag de versão é enviada.
+# Para lançar uma versão: git tag v1.0.0 e depois git push origin v1.0.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+# Precisa de escrita para criar a Release e anexar o APK.
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: APK assinado
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Instalar o Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Configurar o Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Permitir executar o gradlew
+        run: chmod +x gradlew
+
+      # O secret guarda a chave em base64; aqui ela volta a ser um arquivo, só durante o build.
+      - name: Recriar a chave de assinatura
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      # v1.2.0 vira "1.2.0". O número da execução cresce a cada Release, como o versionCode exige.
+      - name: Compilar, testar e gerar o APK
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_NAME: ${{ github.ref_name }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME="${VERSION_NAME#v}"
+          ./gradlew testDebugUnitTest assembleRelease --stacktrace
+
+      - name: Renomear o APK
+        run: mv app/build/outputs/apk/release/app-release.apk "BookDiscovery-${{ github.ref_name }}.apk"
+
+      # O link releases/latest do README sempre aponta para a mais recente.
+      - name: Publicar a Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: BookDiscovery-${{ github.ref_name }}.apk
+          generate_release_notes: true
